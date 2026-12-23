@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#13080b">
+  <title>Infierno Ranking - Personal Demon List</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="ranking-page">
+  <header class="ranking-header">
+    <a class="ranking-brand" href="ranking.html"><span>INFERNO</span> RANKING</a>
+    <nav aria-label="Navegación">
+      <a href="retos.html">Retos</a>
+      <a href="#moderation">Revisión</a>
+      <a href="index.html">Lista de niveles</a>
+    </nav>
+  </header>
+
+  <main class="ranking-container">
+    <section class="ranking-hero">
+      <div class="ranking-hero-copy">
+        <span class="ranking-kicker">SOLO VICTORIAS VERIFICADAS</span>
+        <h1>HALL OF <span>FLAMES</span></h1>
+        <p>Las pruebas se revisan antes de que una victoria entre al ranking.</p>
+        <div class="ranking-stats">
+          <div><strong id="ranking-player-count">—</strong><span>JUGADORES</span></div>
+          <div><strong id="ranking-level-count">—</strong><span>NIVELES SUPERADOS</span></div>
+          <div><strong>100%</strong><span>PRUEBA REQUERIDA</span></div>
+        </div>
+      </div>
+      <div class="ranking-flame-core" aria-hidden="true"><span>TOP</span><strong>01</strong></div>
+    </section>
+
+    <section class="ranking-layout">
+      <section class="ranking-board" aria-labelledby="ranking-board-title">
+        <div class="ranking-section-heading">
+          <div><span class="ranking-kicker">TOP 150 · NIVELES COMPLETADOS</span><h2 id="ranking-board-title">Ranking de jugadores</h2></div>
+          <span class="ranking-live"><i></i> VERIFICADO</span>
+        </div>
+        <p class="ranking-explainer">Registra los niveles completados con video aprobado. Cada nivel suma una sola vez y acredita los puntos de su carta.</p>
+        <p class="ranking-api-status" id="ranking-status" role="status">Conectando con el servidor…</p>
+        <div class="ranking-list" id="ranking-list" aria-live="polite"></div>
+      </section>
+
+      <aside class="ranking-submit-panel">
+        <span class="ranking-kicker">¿DERROTASTE UN DEMON?</span>
+        <h2>Envía tu prueba</h2>
+        <p>Crea una cuenta o inicia sesión. Tu usuario GD aparecerá en el ranking y la victoria se publicará cuando Xavier apruebe el video.</p>
+        <section class="ranking-account" aria-labelledby="account-title">
+          <h3 id="account-title">Cuenta de jugador</h3>
+          <p>Acceso con un código de un solo uso; nunca te pediremos una contraseña.</p>
+          <form id="auth-start-form" class="proof-form">
+            <label for="auth-mode">Acceso</label>
+            <select id="auth-mode" name="mode" required>
+              <option value="register">Crear cuenta</option>
+              <option value="login">Iniciar sesión</option>
+            </select>
+
+            <label for="auth-method">Método</label>
+            <select id="auth-method" name="method" required>
+              <option value="email">Correo</option>
+              <option value="phone">Teléfono</option>
+            </select>
+
+            <label for="auth-contact" id="auth-contact-label">Correo electrónico</label>
+            <input id="auth-contact" name="contact" type="email" maxlength="254" autocomplete="email" required>
+
+            <div class="auth-register-fields" id="auth-register-fields">
+              <label for="auth-gd-username">Usuario de Geometry Dash</label>
+              <input id="auth-gd-username" name="gdUsername" type="text" minlength="1" maxlength="32" autocomplete="nickname" required>
+              <label for="auth-gd-id">ID de jugador GD <span>(opcional)</span></label>
+              <input id="auth-gd-id" name="gdProfileId" type="text" maxlength="24" inputmode="numeric" placeholder="Tu ID de cuenta">
+            </div>
+
+            <button class="ranking-action-button" id="auth-request-submit" type="submit">ENVIAR CÓDIGO</button>
+          </form>
+
+          <form id="auth-verify-form" class="proof-form" hidden>
+            <label for="auth-code">Código de 6 cifras</label>
+            <input id="auth-code" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="one-time-code" required>
+            <button class="ranking-action-button" id="auth-verify-submit" type="submit">VERIFICAR Y ENTRAR</button>
+            <button class="auth-cancel-button" id="auth-cancel" type="button">Cambiar datos</button>
+          </form>
+
+          <div class="auth-session" id="auth-session" hidden>
+            <p id="auth-session-profile"></p>
+            <button class="auth-cancel-button" id="auth-logout" type="button">CERRAR SESIÓN</button>
+          </div>
+          <p class="proof-status" id="auth-status" role="status"></p>
+        </section>
+
+        <form id="proof-form" class="proof-form" hidden>
+          <label for="proof-level">Nivel superado</label>
+          <select id="proof-level" name="levelRank" required>
+            <option value="">Elige un nivel</option>
+          </select>
+
+          <label for="proof-attempts">Intentos hasta completarlo <span>(sin límite)</span></label>
+          <input id="proof-attempts" name="attempts" type="number" min="1" step="1" value="1" required>
+
+          <div class="proof-required">PRUEBA DE COMPLETADO <strong>100%</strong></div>
+
+          <label for="proof-video">Video de prueba <span>(MP4, WebM o MOV · máx. 100 MB)</span></label>
+          <input id="proof-video" name="proofFile" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" required>
+
+          <button class="ranking-action-button" id="proof-submit" type="submit">ENVIAR A REVISIÓN</button>
+          <p class="proof-status" id="proof-status" role="status"></p>
+        </form>
+      </aside>
+    </section>
+
+    <section class="ranking-admin" id="moderation">
+      <button class="ranking-admin-toggle" id="admin-toggle" type="button">ACCESO DE MODERACIÓN</button>
+      <div class="ranking-admin-panel" id="admin-panel" hidden>
+        <div class="ranking-section-heading">
+          <div><span class="ranking-kicker">SOLO ADMINISTRADOR</span><h2>Pruebas pendientes</h2></div>
+          <button class="admin-logout" id="admin-logout" type="button" hidden>CERRAR SESIÓN</button>
+        </div>
+        <p class="ranking-admin-note">Aprueba aquí los videos; después, el nivel y los puntos de su carta aparecen en el ranking público.</p>
+        <form class="admin-login" id="admin-login">
+          <label for="admin-token">Token privado del servidor</label>
+          <p class="admin-login-hint">Usa el valor de ADMIN_TOKEN configurado en el archivo .env del servidor.</p>
+          <div><input id="admin-token" type="password" autocomplete="current-password" required><button class="ranking-action-button" type="submit">ENTRAR</button></div>
+        </form>
+        <p class="admin-status" id="admin-status" role="status"></p>
+        <div class="admin-pending-list" id="admin-pending-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+  <script src="ranking.js"></script>
+</body>
+</html>

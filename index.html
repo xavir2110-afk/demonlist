@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal Demon List</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&display=swap" rel="stylesheet">
+</head>
+<body class="demon-list-page">
+
+  <!-- Navbar con Iconos a los lados -->
+  <header class="navbar">
+    <!-- Icono Izquierdo: Javier -->
+    <div class="user-badge left-badge">
+      <img src="images/xavier.jpeg" alt="xavier" class="user-avatar" onerror="this.onerror=null; this.src='https://via.placeholder.com/40/1f2833/66fcf1?text=J';">
+      <span class="user-name">Xavier</span>
+    </div>
+
+    <!-- Navegación Central -->
+    <nav class="nav-center">
+      <button class="nav-btn active" onclick="switchList('main')">Main List (#1-#10)</button>
+      <button class="nav-btn" onclick="switchList('extended')">Extended List (#11-#35)</button>
+      <button class="nav-btn" onclick="switchList('legacy')">Legacy List (#36-#89)</button>
+      <a href="retos.html" class="nav-btn challenges-link">RETOS</a>
+      <a href="ranking.html" class="nav-btn ranking-link">RANKING</a>
+    </nav>
+
+    <!-- Icono Derecho: Cris -->
+    <div class="user-badge right-badge">
+      <span class="user-name">Christopher</span>
+      <img src="images/cris.jpg" alt="Cris" class="user-avatar" onerror="this.onerror=null; this.src='https://via.placeholder.com/40/1f2833/66fcf1?text=C';">
+    </div>
+  </header>
+
+  <!-- Banner Principal -->
+  <section class="hero">
+    <div class="logo">DEMON <span>LIST</span></div>
+    <h1 id="list-title">MAIN LIST</h1>
+    <p id="list-subtitle">Los niveles más difíciles de la colección (#1 - #10)</p>
+  </section>
+
+  <!-- Contenedor de la Lista -->
+  <main class="list-container" id="demon-list">
+    <!-- Se generan dinámicamente -->
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

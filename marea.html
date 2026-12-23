@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#061c2b">
+  <title>Marea Ascendente - Personal Demon List</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="tide-page">
+  <header class="tide-header">
+    <a class="tide-brand" href="marea.html"><span class="tide-brand-mark" aria-hidden="true"></span> RETO <strong>MAREA ASCENDENTE</strong></a>
+    <nav class="tide-header-actions" aria-label="Navegación del reto">
+      <button class="tide-rules-toggle" id="tide-open-rules" type="button">VER REGLAS</button>
+      <a href="index.html" class="tide-back">← Volver a la lista</a>
+    </nav>
+  </header>
+
+  <main class="tide-container">
+    <section class="tide-hero">
+      <div class="tide-hero-copy">
+        <div class="tide-eyebrow">RETO DE RESISTENCIA · 5 INMERSIONES</div>
+        <h1>MAREA ASCENDENTE</h1>
+        <p>La corriente se vuelve más fuerte con cada nivel. ¿Hasta dónde puedes llegar?</p>
+        <div class="tide-hero-stats">
+          <span><strong>05</strong> ETAPAS</span>
+          <span><strong>20 → 100%</strong> PROFUNDIDAD</span>
+          <span><strong>15 → 1</strong> INTENTOS</span>
+        </div>
+      </div>
+      <div class="tide-hero-orb" aria-hidden="true">
+        <span>DESCENSO</span>
+        <strong>01</strong>
+        <i></i>
+      </div>
+    </section>
+
+    <section class="tide-dashboard" aria-labelledby="tide-stage-title">
+      <div class="tide-current">
+        <div class="tide-current-label" id="tide-stage-title">META ACTUAL</div>
+        <div class="tide-goal" id="tide-goal" aria-live="polite">20%</div>
+        <p id="tide-status">Alcanza o supera la meta para avanzar.</p>
+      </div>
+      <ol class="tide-stages" id="tide-stages" aria-label="Etapas del reto"></ol>
+    </section>
+
+    <section class="tide-game-panel" aria-label="Control del reto">
+      <div class="tide-panel-heading">
+        <span class="tide-panel-icon" aria-hidden="true">01</span>
+        <div>
+          <span class="tide-eyebrow">SECTOR DE INMERSIÓN</span>
+          <h2>Tu siguiente nivel</h2>
+        </div>
+        <span class="tide-random-tag">SELECCIÓN ALEATORIA</span>
+      </div>
+
+      <div class="tide-difficulty-picker" id="tide-difficulty-picker">
+        <label for="tide-difficulty">DIFICULTAD DEL RETO · DEFINE TUS INTENTOS</label>
+        <select id="tide-difficulty" name="difficulty">
+          <option value="">Selecciona la dificultad del reto</option>
+          <option value="easy">Easy Demon</option>
+          <option value="medium">Medium Demon</option>
+          <option value="hard">Hard Demon</option>
+          <option value="insane">Insane Demon</option>
+          <option value="extreme">Extreme Demon</option>
+        </select>
+        <p id="tide-difficulty-info">La dificultad define los intentos; cualquier nivel de la lista puede salir.</p>
+      </div>
+
+      <div class="tide-level-card" id="tide-level-card" hidden>
+        <img id="tide-level-image" src="" alt="">
+        <div class="tide-level-info">
+          <span id="tide-level-rank"></span>
+          <h2 id="tide-level-name"></h2>
+          <p id="tide-level-author"></p>
+        </div>
+        <div class="tide-level-extra">
+          <span class="tide-level-difficulty" id="tide-level-difficulty"></span>
+          <span class="tide-level-id" id="tide-level-id"></span>
+        </div>
+      </div>
+
+      <form class="tide-progress-form" id="tide-progress-form" hidden novalidate>
+        <div class="tide-attempt-status" id="tide-attempt-status" aria-live="polite"></div>
+        <label for="tide-percent">Porcentaje de este intento</label>
+        <div class="tide-input-row">
+          <div class="tide-input-wrap">
+            <input id="tide-percent" name="percent" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="0–100" required>
+            <span>%</span>
+          </div>
+          <button class="tide-button tide-submit" type="submit">REGISTRAR INTENTO</button>
+        </div>
+      </form>
+
+      <button class="tide-button tide-draw" id="tide-draw" type="button">INICIAR INMERSIÓN</button>
+      <p class="tide-rules">Cada nivel tiene un límite de intentos. Tu mejor porcentaje se conserva y puedes reintentar hasta agotarlos.</p>
+    </section>
+
+    <section class="tide-history" aria-labelledby="tide-history-title">
+      <div class="tide-history-heading">
+        <div>
+          <span class="tide-eyebrow">BITÁCORA SUBMARINA</span>
+          <h2 id="tide-history-title">Registro de inmersiones</h2>
+        </div>
+        <button class="tide-reset" id="tide-reset" type="button">Reiniciar reto</button>
+      </div>
+      <div class="tide-table-wrap">
+        <table class="tide-table">
+          <thead>
+            <tr>
+              <th>Etapa</th>
+              <th>Dificultad GD</th>
+              <th>Rango del reto</th>
+              <th>Nivel</th>
+              <th>GD ID</th>
+              <th>Meta</th>
+              <th>Mejor %</th>
+              <th>Intentos</th>
+              <th>% por intento</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="tide-history-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="tide-rules-screen active" id="tide-rules-screen" role="dialog" aria-modal="true" aria-hidden="false" aria-labelledby="tide-rules-title" aria-describedby="tide-rules-description">
+    <section class="tide-rules-panel">
+      <div class="tide-rules-topline">
+        <span class="tide-rules-symbol" aria-hidden="true">!</span>
+        <span>PROTOCOLO DE INMERSIÓN · 01</span>
+        <span class="tide-rules-status"><i></i> TRANSMISIÓN ACTIVA</span>
+      </div>
+      <p class="tide-eyebrow">LEE ANTES DE DESCENDER</p>
+      <h2 id="tide-rules-title">Reglas de la <span>marea</span></h2>
+      <p class="tide-rules-intro" id="tide-rules-description">Cada sorteo puede elegir cualquier nivel de tu lista. La dificultad del reto solo determina tus intentos.</p>
+
+      <div class="tide-rule-grid">
+        <article class="tide-rule-card">
+          <span class="tide-rule-index">01 / SORTEO</span>
+          <h3>Sorteo global</h3>
+          <p>Puede salir cualquier nivel de la lista, sin importar su dificultad GD. No se repiten hasta agotar la lista.</p>
+        </article>
+        <article class="tide-rule-card">
+          <span class="tide-rule-index">02 / META</span>
+          <h3>Supera la corriente</h3>
+          <p>Registra cada intento. Se guarda tu mejor porcentaje y avanzas al alcanzar la meta.</p>
+        </article>
+        <article class="tide-rule-card">
+          <span class="tide-rule-index">03 / RIESGO</span>
+          <h3>Elige tus intentos</h3>
+          <p>La dificultad elegida solo fija el límite por nivel: Easy 15, Medium 12, Hard 8, Insane 5 y Extreme 1.</p>
+        </article>
+        <article class="tide-rule-card">
+          <span class="tide-rule-index">04 / VICTORIA</span>
+          <h3>Llega al 100%</h3>
+          <p>Agota los intentos sin alcanzar la meta y termina el reto. Las metas son 20%, 40%, 60%, 80% y 100%.</p>
+        </article>
+      </div>
+
+      <div class="tide-rules-footer">
+        <p>Tu progreso se guarda automáticamente en este dispositivo.</p>
+        <button class="tide-button tide-rules-continue" id="tide-rules-continue" type="button">COMENZAR INMERSIÓN</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="tide-dialog" id="tide-dialog" role="alertdialog" aria-modal="true" aria-hidden="true" aria-labelledby="tide-dialog-title" aria-describedby="tide-dialog-message">
+    <div class="tide-dialog-card">
+      <h2 id="tide-dialog-title"></h2>
+      <p id="tide-dialog-message"></p>
+      <div class="tide-dialog-actions">
+        <button class="tide-dialog-cancel" id="tide-dialog-cancel" type="button">Cancelar</button>
+        <button class="tide-dialog-confirm" id="tide-dialog-confirm" type="button">Aceptar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script src="marea.js"></script>
+</body>
+</html>

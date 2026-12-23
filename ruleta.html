@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roulette Progress Challenge - Personal Demon List</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="roulette-page">
+
+  <header>
+    <div class="logo">DEMON <span>ROULETTE CHALLENGE</span></div>
+    <nav class="roulette-header-links" aria-label="Navegación">
+      <a href="retos.html" class="nav-btn">← Retos</a>
+      <a href="index.html" class="nav-btn">Lista</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <section class="roulette-rules-summary" aria-labelledby="roulette-rules-title">
+      <div>
+        <span class="roulette-rules-kicker">PROTOCOLO DE RULETA</span>
+        <h2 id="roulette-rules-title">Gira. Juega. Supera tu marca.</h2>
+        <p>La ruleta elige el nivel; cada intento debe superar tu porcentaje anterior.</p>
+      </div>
+      <button class="roulette-rules-open" id="roulette-rules-open" type="button">VER REGLAS</button>
+    </section>
+
+    <!-- Meta Actual requerida -->
+    <div class="target-banner">
+      <h3>Objetivo del Próximo Nivel:</h3>
+      <div class="goal" id="current-goal-text">Superar el 0%</div>
+    </div>
+
+    <!-- Ruleta Canvas -->
+    <div class="wheel-wrapper">
+      <div class="pointer"></div>
+      <canvas id="wheel" width="320" height="320"></canvas>
+    </div>
+
+    <button id="spin-btn" class="spin-btn" onclick="spinWheel()">GIRAR RULETA</button>
+
+    <!-- Historial y Registro Abajo -->
+    <div class="history-section">
+      <h2>
+        <span>📊 Registro de Progreso de la ruleta</span>
+        <button class="clear-btn" onclick="resetChallenge()">Reiniciar ruleta</button>
+      </h2>
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th># Intento</th>
+            <th>Nivel</th>
+            <th>ID GD</th>
+            <th>Meta Requerida</th>
+            <th>Porcentaje Logrado</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody id="history-body">
+          <!-- Se carga dinámicamente -->
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <div class="roulette-rules-dialog" id="roulette-rules-dialog" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="roulette-rules-dialog-title">
+    <section class="roulette-rules-card">
+      <div class="roulette-rules-kicker">GUÍA DE SUPERVIVENCIA</div>
+      <h2 id="roulette-rules-dialog-title">Reglas de Demon Roulette</h2>
+      <ol>
+        <li><span>01</span><div><strong>Gira la ruleta</strong><small>Recibirás un nivel aleatorio de tu lista.</small></div></li>
+        <li><span>02</span><div><strong>Supera la meta</strong><small>Registra un porcentaje mayor al objetivo mostrado.</small></div></li>
+        <li><span>03</span><div><strong>Respeta el límite</strong><small>Tu progreso debe estar entre 0% y 100%.</small></div></li>
+        <li><span>04</span><div><strong>Sube la apuesta</strong><small>Si fallas una meta, termina el reto. Al llegar al 100%, ganas.</small></div></li>
+      </ol>
+      <button class="roulette-rules-close" id="roulette-rules-close" type="button">ENTENDIDO, A JUGAR</button>
+    </section>
+  </div>
+
+  <!-- Modal Informativo de Asignación -->
+  <div class="modal-overlay" id="result-modal">
+    <div class="result-card">
+      <div class="res-rank" id="res-rank">#1</div>
+      <h2 class="res-title" id="res-title">BuTiTi II</h2>
+      <div class="res-author" id="res-author">Por JonathanGD</div>
+      <div class="res-level-id" id="res-level-id"></div>
+      <img id="res-img" src="" alt="Demon Preview" onerror="this.onerror=null; this.src='https://via.placeholder.com/400x200/1f2833/66fcf1?text=GD+Demon'">
+
+      <div class="result-details">
+        Debes hacer <strong class="modal-req-pct" id="modal-req-pct">> 0%</strong>
+        <br><small class="result-hint">Anota tu porcentaje en la tabla de abajo al finalizar.</small>
+      </div>
+
+      <button class="accept-btn" onclick="acceptChallenge()">¡ENTENDIDO, A JUGAR!</button>
+    </div>
+  </div>
+
+  <div class="page-dialog" id="page-dialog" role="alertdialog" aria-modal="true" aria-hidden="true" aria-labelledby="page-dialog-title" aria-describedby="page-dialog-message">
+    <div class="page-dialog-card">
+      <h2 id="page-dialog-title"></h2>
+      <p id="page-dialog-message"></p>
+      <div class="page-dialog-actions">
+        <button type="button" class="dialog-cancel" id="page-dialog-cancel" onclick="closePageDialog()">Cerrar</button>
+        <button type="button" class="dialog-confirm" id="page-dialog-confirm" onclick="confirmPageDialog()">Aceptar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Importa tu script.js original -->
+  <script src="script.js"></script>
+
+  <script>
+    let currentGoal = 0;
+    let attemptCount = 1;
+    let gameOver = false;
+    let activeAttempt = null; // Guarda el nivel que está actualmente pendiente de registrar %
+    let challengeHistory = JSON.parse(localStorage.getItem('gd_roulette_progress')) || [];
+    let pageDialogAction = null;
+
+    const canvas = document.getElementById('wheel');
+    const ctx = canvas.getContext('2d');
+    let startAngle = 0;
+    let isSpinning = false;
+    const colors = ["#280d14", "#501018", "#8a2818", "#32141d", "#672916"];
+    const rouletteRulesDialog = document.getElementById("roulette-rules-dialog");
+
+    function openRouletteRules() {
+      rouletteRulesDialog.classList.add("active");
+      rouletteRulesDialog.setAttribute("aria-hidden", "false");
+      document.getElementById("roulette-rules-close").focus();
+    }
+
+    function closeRouletteRules() {
+      rouletteRulesDialog.classList.remove("active");
+      rouletteRulesDialog.setAttribute("aria-hidden", "true");
+      document.getElementById("roulette-rules-open").focus();
+    }
+
+    document.getElementById("roulette-rules-open").addEventListener("click", openRouletteRules);
+    document.getElementById("roulette-rules-close").addEventListener("click", closeRouletteRules);
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && rouletteRulesDialog.classList.contains("active")) closeRouletteRules();
+    });
+
+    // Cargar estado inicial
+    function loadState() {
+      if (challengeHistory.length > 0) {
+        const last = challengeHistory[0];
+        if (last.pending) {
+          activeAttempt = last;
+          attemptCount = challengeHistory.length;
+          currentGoal = last.reqPct;
+        } else {
+          attemptCount = challengeHistory.length + 1;
+          if (last.passed) {
+            currentGoal = last.achievedPct;
+          } else {
+            gameOver = true;
+          }
+        }
+      }
+    }
+
+    function updateGoalDisplay() {
+      const banner = document.getElementById("current-goal-text");
+      const spinBtn = document.getElementById('spin-btn');
+      banner.classList.remove('goal-error', 'goal-active', 'goal-complete');
+
+      if (gameOver) {
+        banner.innerText = "❌ GAME OVER (Challenge Fallado)";
+        banner.classList.add('goal-error');
+        spinBtn.disabled = true;
+      } else if (activeAttempt) {
+        banner.innerText = `JUGANDO: #${activeAttempt.rank} ${activeAttempt.name}`;
+        banner.classList.add('goal-active');
+        spinBtn.disabled = true;
+      } else if (currentGoal >= 100) {
+        banner.innerText = "🏆 ¡CHALLENGE COMPLETADO AL 100%!";
+        banner.classList.add('goal-complete');
+        spinBtn.disabled = true;
+      } else {
+        banner.innerText = `Superar más del ${currentGoal}%`;
+        spinBtn.disabled = false;
+      }
+    }
+
+    function drawWheel() {
+      const numSlices = allDemons.length;
+      const arc = Math.PI * 2 / numSlices;
+      const radius = canvas.width / 2;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < numSlices; i++) {
+        const angle = startAngle + i * arc;
+        ctx.fillStyle = colors[i % colors.length];
+
+        ctx.beginPath();
+        ctx.arc(radius, radius, radius - 4, angle, angle + arc, false);
+        ctx.lineTo(radius, radius);
+        ctx.fill();
+
+      }
+
+      const tickStep = Math.max(1, Math.ceil(numSlices / 18));
+      ctx.save();
+      ctx.strokeStyle = "rgba(255, 209, 102, 0.9)";
+      ctx.lineWidth = 2;
+      for (let i = 0; i < numSlices; i += tickStep) {
+        const angle = startAngle + i * arc;
+        ctx.beginPath();
+        ctx.moveTo(radius + Math.cos(angle) * (radius - 22), radius + Math.sin(angle) * (radius - 22));
+        ctx.lineTo(radius + Math.cos(angle) * (radius - 5), radius + Math.sin(angle) * (radius - 5));
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.save();
+      const coreGradient = ctx.createRadialGradient(radius - 6, radius - 7, 2, radius, radius, 24);
+      coreGradient.addColorStop(0, "#fff1bd");
+      coreGradient.addColorStop(0.3, "#ff9b35");
+      coreGradient.addColorStop(1, "#3b1015");
+      ctx.beginPath();
+      ctx.arc(radius, radius, 23, 0, Math.PI * 2);
+      ctx.fillStyle = coreGradient;
+      ctx.shadowColor = "#ff6729";
+      ctx.shadowBlur = 20;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "#ffd166";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(radius, radius, 8, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(255, 242, 190, 0.9)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function spinWheel() {
+      if (isSpinning || gameOver || activeAttempt || currentGoal >= 100) return;
+      isSpinning = true;
+      document.getElementById('spin-btn').disabled = true;
+
+      const spinAngleStart = Math.random() * 10 + 10;
+      let spinTime = 0;
+      const spinTimeTotal = Math.random() * 3000 + 4000;
+
+      function rotateWheel() {
+        spinTime += 30;
+        if (spinTime >= spinTimeTotal) {
+          stopRotateWheel();
+          return;
+        }
+        const spinAngle = spinAngleStart - easeOut(spinTime, 0, spinAngleStart, spinTimeTotal);
+        startAngle += (spinAngle * Math.PI / 180);
+        drawWheel();
+        requestAnimationFrame(rotateWheel);
+      }
+
+      rotateWheel();
+    }
+
+    function stopRotateWheel() {
+      isSpinning = false;
+
+      const degrees = startAngle * 180 / Math.PI + 90;
+      const arcr = Math.PI * 2 / allDemons.length;
+      const index = Math.floor((360 - (degrees % 360)) / (arcr * 180 / Math.PI)) % allDemons.length;
+
+      const selectedDemon = allDemons[index];
+
+      // Creamos la entrada pendiente
+      activeAttempt = {
+        attempt: attemptCount,
+        name: selectedDemon.name,
+        rank: selectedDemon.rank,
+        gdId: selectedDemon.gdId,
+        reqPct: currentGoal,
+        achievedPct: 0,
+        pending: true,
+        passed: false
+      };
+
+      challengeHistory.unshift(activeAttempt);
+      localStorage.setItem('gd_roulette_progress', JSON.stringify(challengeHistory));
+
+      showModal(selectedDemon);
+      renderHistory();
+      updateGoalDisplay();
+    }
+
+    function easeOut(t, b, c, d) {
+      const ts = (t /= d) * t;
+      const tc = ts * t;
+      return b + c * (tc + -3 * ts + 3 * t);
+    }
+
+    function showModal(demon) {
+      document.getElementById('res-rank').innerText = `#${demon.rank}`;
+      document.getElementById('res-title').innerText = demon.name;
+      document.getElementById('res-author').innerText = `Por ${demon.author}`;
+      document.getElementById('res-level-id').innerText = demon.gdId ? `GD ID #${demon.gdId}` : "ID sin verificar";
+      document.getElementById('res-img').src = demon.image;
+      document.getElementById('modal-req-pct').innerText = `> ${currentGoal}%`;
+      document.getElementById('result-modal').classList.add('active');
+    }
+
+    function acceptChallenge() {
+      document.getElementById('result-modal').classList.remove('active');
+    }
+
+    function saveRowResult() {
+      const input = document.getElementById('row-pct-input');
+      const achieved = Number(input.value);
+
+      if (achieved > 100) {
+        showPageDialog(
+          "Porcentaje inválido",
+          "El porcentaje no puede superar el 100%. Corrige el valor para guardar tu progreso.",
+          null,
+          "Entendido"
+        );
+        return;
+      }
+
+      const validAchieved = Math.max(0, Number.isFinite(achieved) ? Math.floor(achieved) : 0);
+      const passed = validAchieved > currentGoal;
+      input.value = String(validAchieved);
+
+      // Actualizar el intento activo
+      activeAttempt.achievedPct = validAchieved;
+      activeAttempt.pending = false;
+      activeAttempt.passed = passed;
+
+      if (passed) {
+        currentGoal = validAchieved;
+        attemptCount++;
+        activeAttempt = null;
+      } else {
+        gameOver = true;
+        activeAttempt = null;
+      }
+
+      localStorage.setItem('gd_roulette_progress', JSON.stringify(challengeHistory));
+
+      updateGoalDisplay();
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const tbody = document.getElementById('history-body');
+      tbody.innerHTML = "";
+
+      if (challengeHistory.length === 0) {
+        tbody.innerHTML = `<tr><td class="empty-history" colspan="6">Presiona GIRAR RULETA para obtener tu primer nivel.</td></tr>`;
+        return;
+      }
+
+      challengeHistory.forEach(item => {
+        const tr = document.createElement('tr');
+
+        if (item.pending) {
+          // Fila activa esperando que pongas el porcentaje
+          tr.innerHTML = `
+            <td><strong>Intento #${item.attempt}</strong></td>
+            <td class="rank-cell pending">#${item.rank} - <strong>${item.name}</strong></td>
+            <td>${item.gdId ? `#${item.gdId}` : "Sin verificar"}</td>
+            <td><span class="badge-target">> ${item.reqPct}%</span></td>
+            <td>
+              <div class="table-input-group">
+                <input type="number" id="row-pct-input" min="0" max="100" value="${Math.min(100, item.reqPct + 1)}"> %
+              </div>
+            </td>
+            <td>
+              <button class="btn-save-row" onclick="saveRowResult()">Guardar %</button>
+            </td>
+          `;
+        } else {
+          // Fila ya finalizada
+          tr.innerHTML = `
+            <td><strong>Intento #${item.attempt}</strong></td>
+            <td class="rank-cell finished">#${item.rank} - <strong>${item.name}</strong></td>
+            <td>${item.gdId ? `#${item.gdId}` : "Sin verificar"}</td>
+            <td><span class="badge-target">> ${item.reqPct}%</span></td>
+            <td><span class="badge-percent">${item.achievedPct}%</span></td>
+            <td class="${item.passed ? 'status-pass' : 'status-fail'}">
+              ${item.passed ? 'PASÓ ✅' : 'ELIMINADO ❌'}
+            </td>
+          `;
+        }
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function resetChallenge() {
+      showPageDialog(
+        "¿Reiniciar la ruleta?",
+        "Se borrará todo el progreso guardado y el reto volverá a empezar desde 0%.",
+        confirmResetChallenge,
+        "Reiniciar",
+        true
+      );
+    }
+
+    function showPageDialog(title, message, action, confirmLabel, danger = false) {
+      const dialog = document.getElementById('page-dialog');
+      const confirmButton = document.getElementById('page-dialog-confirm');
+      const cancelButton = document.getElementById('page-dialog-cancel');
+
+      document.getElementById('page-dialog-title').innerText = title;
+      document.getElementById('page-dialog-message').innerText = message;
+      pageDialogAction = action;
+      confirmButton.innerText = confirmLabel;
+      confirmButton.classList.toggle('danger', danger);
+      confirmButton.hidden = !action;
+      cancelButton.innerText = action ? "Cancelar" : "Cerrar";
+      dialog.setAttribute('aria-hidden', 'false');
+      dialog.classList.add('active');
+      cancelButton.focus();
+    }
+
+    function closePageDialog() {
+      const dialog = document.getElementById('page-dialog');
+      dialog.classList.remove('active');
+      dialog.setAttribute('aria-hidden', 'true');
+      pageDialogAction = null;
+    }
+
+    function confirmPageDialog() {
+      const action = pageDialogAction;
+      closePageDialog();
+      if (action) action();
+    }
+
+    function confirmResetChallenge() {
+      currentGoal = 0;
+      attemptCount = 1;
+      gameOver = false;
+      activeAttempt = null;
+      challengeHistory = [];
+      localStorage.removeItem('gd_roulette_progress');
+      updateGoalDisplay();
+      renderHistory();
+    }
+
+    window.onload = () => {
+      loadState();
+      drawWheel();
+      updateGoalDisplay();
+      renderHistory();
+    };
+    const ROULETTE_MAX_PERCENT = 100;
+const ROULETTE_MIN_PERCENT = 1;
+
+function clampRoulettePercent(value) {
+  const num = Number(value);
+  if (Number.isNaN(num)) return ROULETTE_MAX_PERCENT;
+  return Math.min(ROULETTE_MAX_PERCENT, Math.max(ROULETTE_MIN_PERCENT, Math.round(num)));
+}
+
+function getRoulettePercentRange(maxPercent = ROULETTE_MAX_PERCENT) {
+  const limit = clampRoulettePercent(maxPercent);
+  const min = Math.floor(Math.random() * limit) + 1;
+  const max = Math.floor(Math.random() * (limit - min + 1)) + min;
+  return { min, max: Math.min(max, ROULETTE_MAX_PERCENT) };
+}
+
+function spinRoulette(maxPercentInput) {
+  const limit = clampRoulettePercent(maxPercentInput);
+  const pool = allDemons.filter(d => d.rank <= limit);
+  const candidates = pool.length ? pool : allDemons;
+  const selected = candidates[Math.floor(Math.random() * candidates.length)];
+  const range = getRoulettePercentRange(ROULETTE_MAX_PERCENT);
+
+  return {
+    demon: selected,
+    targetPercent: Math.min(range.max, ROULETTE_MAX_PERCENT),
+    range
+  };
+}
+
+function initRouletteLimitUI() {
+  const percentInput = document.getElementById("roulette-max-percent");
+  const percentLabel = document.getElementById("roulette-limit-label");
+
+  if (percentInput) {
+    percentInput.min = String(ROULETTE_MIN_PERCENT);
+    percentInput.max = String(ROULETTE_MAX_PERCENT);
+    percentInput.value = String(ROULETTE_MAX_PERCENT);
+
+    percentInput.addEventListener("input", () => {
+      percentInput.value = String(clampRoulettePercent(percentInput.value));
+      if (percentLabel) percentLabel.innerText = `Límite: ${percentInput.value}%`;
+    });
+  }
+
+  if (percentLabel) {
+    percentLabel.innerText = `Límite: ${ROULETTE_MAX_PERCENT}%`;
+  }
+}
+
+document.addEventListener("DOMContentLoaded", initRouletteLimitUI);
+  </script>
+</body>
+</html>
