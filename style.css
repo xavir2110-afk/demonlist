@@ -2375,6 +2375,12 @@ body.ranking-page {
 .proof-form select option { background: #1b1014; color: #f4e3d9; }
 .proof-required { display: flex; justify-content: space-between; align-items: center; margin: 6px 0; padding: 10px; border-left: 2px solid #ff7953; background: rgba(130, 41, 36, 0.17); color: #c69a88; font-size: 0.56rem; font-weight: 900; letter-spacing: 0.8px; }
 .proof-required strong { color: #ffc083; font-size: 0.9rem; }
+.proof-requirements { margin: 12px 0 2px; padding: 11px 12px; border: 1px solid rgba(224, 135, 98, 0.18); background: rgba(8, 7, 9, 0.32); }
+.proof-requirements strong { color: #f0c29f; font-size: 0.62rem; }
+.proof-requirements ul { display: grid; gap: 5px; margin: 7px 0 0; padding-left: 16px; color: #b89a90; font-size: 0.62rem; line-height: 1.45; }
+.proof-confirmation { display: grid; grid-template-columns: 16px 1fr; align-items: start; gap: 8px; padding: 9px; border: 1px solid rgba(224, 135, 98, 0.18); }
+.proof-confirmation input { width: 16px; height: 16px; min-width: 16px; margin: 1px 0 0; accent-color: #e67a52; }
+.proof-confirmation span { color: #bda097; font-size: 0.57rem; font-weight: 600; line-height: 1.45; letter-spacing: 0; }
 .ranking-action-button { min-height: 40px; padding: 10px 12px; border: 1px solid #e67a52; background: linear-gradient(110deg, #8b332c, #51202a); color: #ffe8d2; font-size: 0.62rem; font-weight: 900; letter-spacing: 1px; cursor: pointer; }
 .ranking-action-button:hover { border-color: #ffbb80; background: linear-gradient(110deg, #a24531, #692631); }
 .ranking-action-button:disabled { cursor: wait; opacity: 0.6; }

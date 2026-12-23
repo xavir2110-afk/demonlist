@@ -41,6 +41,15 @@
           <span class="ranking-live"><i></i> VERIFICADO</span>
         </div>
         <p class="ranking-explainer">Registra los niveles completados con video aprobado. Cada nivel suma una sola vez y acredita los puntos de su carta.</p>
+        <div class="proof-requirements">
+          <strong>Requisitos de la prueba</strong>
+          <ul>
+            <li>Graba la pantalla desde el inicio del intento hasta el 100% completado, sin cortes.</li>
+            <li>La grabación debe permitir escuchar claramente los clics o pulsaciones de juego.</li>
+            <li>El nivel debe hacerse desde tu cuenta sin hacks, cheats, velocidad modificada ni herramientas que automaticen la victoria.</li>
+            <li>Usa el mismo usuario de Geometry Dash registrado en tu cuenta. Xavier puede rechazar pruebas dudosas o incompletas.</li>
+          </ul>
+        </div>
         <p class="ranking-api-status" id="ranking-status" role="status">Conectando con el servidor…</p>
         <div class="ranking-list" id="ranking-list" aria-live="polite"></div>
       </section>
@@ -105,6 +114,11 @@
 
           <label for="proof-video">Video de prueba <span>(MP4, WebM o MOV · máx. 100 MB)</span></label>
           <input id="proof-video" name="proofFile" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" required>
+
+          <label class="proof-confirmation">
+            <input type="checkbox" name="proofRules" value="accepted" required>
+            <span>Confirmo que la grabación muestra la pantalla completa, se escuchan mis clics y el nivel se completó sin hacks ni herramientas externas.</span>
+          </label>
 
           <button class="ranking-action-button" id="proof-submit" type="submit">ENVIAR A REVISIÓN</button>
           <p class="proof-status" id="proof-status" role="status"></p>

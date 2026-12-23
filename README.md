@@ -27,6 +27,8 @@ openssl rand -hex 32
 
 Configura el envío de códigos con los secretos de Resend (`RESEND_API_KEY`, `EMAIL_FROM`) y/o Twilio (`TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER`). Para correo, `EMAIL_FROM` debe ser un remitente verificado en Resend; el teléfono de Twilio debe estar en formato internacional. Si el proveedor de un método no está configurado, la web mostrará un error claro al solicitar el código.
 
+Para pruebas locales sin proveedores de correo o SMS, `.env` puede usar `ALLOW_DEV_AUTH=true`. El código aparecerá en la web y en la terminal del servidor. Nunca habilites esta opción con `NODE_ENV=production`.
+
 Inicia el sitio:
 
 ```sh
@@ -40,6 +42,8 @@ Si abres el HTML con `file://` o con la extensión Live Server, la página puede
 ## Cuentas de jugadores
 
 Los jugadores crean una cuenta con correo o teléfono y reciben un código de un solo uso, sin contraseña. El correo/teléfono se cifra en el almacenamiento privado y no aparece en el ranking; se muestra el usuario de Geometry Dash indicado al registrarse. Ese nombre e ID de GD son datos declarados por el jugador, no una verificación oficial de su perfil. Las pruebas siguen siendo privadas hasta que el administrador las aprueba.
+
+Para aceptar una victoria, la prueba debe ser una grabación continua de pantalla desde el intento hasta el 100%; debe incluir audio con los clics o pulsaciones y no debe presentar cortes, hacks, cheats, velocidad modificada ni herramientas que automaticen el nivel. El usuario registrado debe coincidir con el jugador que envía la prueba. La aprobación final corresponde a Xavier y puede rechazarse si la grabación es incompleta o dudosa.
 
 ## Despliegue
 

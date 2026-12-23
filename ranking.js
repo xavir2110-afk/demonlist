@@ -134,7 +134,10 @@ async function requestAuthCode(event) {
     rankingElements.authStartForm.hidden = true;
     rankingElements.authVerifyForm.hidden = false;
     rankingElements.authStartForm.reset();
-    showRankingMessage(rankingElements.authStatus, result.message, "success");
+    const verificationMessage = result.developmentCode
+      ? `${result.message} Modo local: usa el código ${result.developmentCode}.`
+      : result.message;
+    showRankingMessage(rankingElements.authStatus, verificationMessage, "success");
   } catch (error) {
     showRankingMessage(rankingElements.authStatus, `No se pudo enviar el código: ${error.message}`, "error");
   } finally {

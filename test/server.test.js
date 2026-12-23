@@ -56,6 +56,7 @@ function createSubmission(playerName, levelRank, attempts = 4, gdProfileId = "12
   form.set("levelRank", String(levelRank));
   form.set("attempts", String(attempts));
   form.set("percent", "100");
+  form.set("proofRules", "accepted");
   form.set("proofFile", new Blob([mp4Fixture], { type: "video/mp4" }), "proof.mp4");
   return form;
 }
@@ -130,7 +131,8 @@ test("keeps submissions private until approved and removes rejected proofs", asy
     headers: { Cookie: playerCookie },
     body: invalidVideoForm
   });
-  assert.equal(invalidVideo.status, 415);
+  const invalidVideoResult = await invalidVideo.json();
+  assert.equal(invalidVideo.status, 415, JSON.stringify(invalidVideoResult));
   assert.deepEqual(fs.readdirSync(path.join(dataDirectory, "videos")), []);
 
   const uploadResponse = await fetch(`${baseUrl}/api/submissions`, {

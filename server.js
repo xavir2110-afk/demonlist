@@ -217,6 +217,10 @@ async function deliverVerificationCode(method, contact, code) {
     const apiKey = process.env.RESEND_API_KEY || "";
     const sender = process.env.EMAIL_FROM || "";
     if (!apiKey || !sender) {
+      if (process.env.ALLOW_DEV_AUTH === "true" && process.env.NODE_ENV !== "production") {
+        console.log(`Código de desarrollo para ${contact}: ${code}`);
+        return { developmentCode: code };
+      }
       throw new HttpError(503, "Falta configurar Resend (RESEND_API_KEY y EMAIL_FROM) para enviar códigos por correo.");
     }
     url = "https://api.resend.com/emails";
@@ -236,6 +240,10 @@ async function deliverVerificationCode(method, contact, code) {
     const authToken = process.env.TWILIO_AUTH_TOKEN || "";
     const sender = process.env.TWILIO_FROM_NUMBER || "";
     if (!accountSid || !authToken || !sender) {
+      if (process.env.ALLOW_DEV_AUTH === "true" && process.env.NODE_ENV !== "production") {
+        console.log(`Código de desarrollo para ${contact}: ${code}`);
+        return { developmentCode: code };
+      }
       throw new HttpError(503, "Falta configurar Twilio (TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN y TWILIO_FROM_NUMBER) para enviar SMS.");
     }
     url = `https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(accountSid)}/Messages.json`;
@@ -260,6 +268,7 @@ async function deliverVerificationCode(method, contact, code) {
     console.error(`El proveedor de verificación rechazó el envío (${method}, HTTP ${response.status}).`);
     throw new HttpError(502, "No se pudo enviar el código. Comprueba la configuración del proveedor.");
   }
+  return {};
 }
 
 function challengeCodeHash(challengeId, code) {
@@ -313,6 +322,9 @@ function validateSubmission(body, file, user) {
   }
   if (body.percent !== "100") {
     throw new HttpError(400, "Solo se aceptan pruebas de niveles completados al 100%.");
+  }
+  if (body.proofRules !== "accepted") {
+    throw new HttpError(400, "Confirma que la prueba cumple los requisitos de grabación y verificación.");
   }
   if (!file) throw new HttpError(400, "Adjunta un video de prueba.");
 
@@ -369,7 +381,7 @@ const upload = multer({
       callback(null, `${crypto.randomUUID()}${extension}`);
     }
   }),
-  limits: { fileSize: MAX_VIDEO_BYTES, files: 1, fields: 5, parts: 6 },
+  limits: { fileSize: MAX_VIDEO_BYTES, files: 1, fields: 6, parts: 7 },
   fileFilter: (_request, file, callback) => {
     const extension = path.extname(file.originalname).toLowerCase();
     if (VIDEO_FORMATS.get(extension) !== file.mimetype) {
@@ -472,14 +484,19 @@ app.post("/api/auth/challenge", authChallengeLimiter, async (request, response, 
     challenges.push(challenge);
     writeChallenges(challenges);
 
+    let delivery;
     try {
-      await deliverVerificationCode(method, contact, code);
+      delivery = await deliverVerificationCode(method, contact, code);
     } catch (error) {
       writeChallenges(readChallenges().filter(item => item.id !== id));
       throw error;
     }
 
-    response.status(202).json({ challengeId: id, message: "Código enviado. Caduca en 10 minutos." });
+    response.status(202).json({
+      challengeId: id,
+      message: "Código enviado. Caduca en 10 minutos.",
+      ...(delivery.developmentCode ? { developmentCode: delivery.developmentCode } : {})
+    });
   } catch (error) {
     next(error);
   }
