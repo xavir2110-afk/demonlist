@@ -52,7 +52,6 @@ after(async () => {
 function createSubmission(playerName, levelRank, attempts = 4, gdProfileId = "123456") {
   const form = new FormData();
   form.set("playerName", playerName);
-  form.set("gdProfileId", gdProfileId);
   form.set("levelRank", String(levelRank));
   form.set("attempts", String(attempts));
   form.set("percent", "100");
@@ -62,39 +61,18 @@ function createSubmission(playerName, levelRank, attempts = 4, gdProfileId = "12
 }
 
 async function registerPlayer(contact, gdUsername, gdProfileId, method = "email") {
-  const challengeResponse = await fetch(`${baseUrl}/api/auth/challenge`, {
+  const registerResponse = await fetch(`${baseUrl}/api/auth/register`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      mode: "register",
-      method,
-      contact,
       gdUsername,
-      gdProfileId
+      password: "test-password-123"
     })
   });
-  assert.equal(challengeResponse.status, 202);
-  const { challengeId } = await challengeResponse.json();
-  assert.match(lastVerificationCode, /^\d{6}$/);
-  const pendingChallenges = JSON.parse(fs.readFileSync(path.join(dataDirectory, "auth-challenges.json"), "utf8"));
-  assert.notEqual(pendingChallenges[0].codeHash, lastVerificationCode);
-
-  const invalidCodeResponse = await fetch(`${baseUrl}/api/auth/verify`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ challengeId, code: "000000" })
-  });
-  assert.equal(invalidCodeResponse.status, 400);
-
-  const verificationResponse = await fetch(`${baseUrl}/api/auth/verify`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ challengeId, code: lastVerificationCode })
-  });
-  assert.equal(verificationResponse.status, 200);
-  const result = await verificationResponse.json();
+  assert.equal(registerResponse.status, 201);
+  const result = await registerResponse.json();
   assert.equal(result.profile.gdUsername, gdUsername);
-  return verificationResponse.headers.get("set-cookie").split(";")[0];
+  return registerResponse.headers.get("set-cookie").split(";")[0];
 }
 
 test("keeps submissions private until approved and removes rejected proofs", async () => {
@@ -158,7 +136,6 @@ test("keeps submissions private until approved and removes rejected proofs", asy
   const pending = await pendingResponse.json();
   assert.equal(pending.length, 1);
   assert.equal(pending[0].playerName, "Player One");
-  assert.equal(pending[0].gdProfileId, "123456");
   assert.equal(pending[0].attempts, 120);
 
   const pendingVideo = await fetch(

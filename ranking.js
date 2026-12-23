@@ -9,12 +9,9 @@ const rankingElements = {
   levelCount: document.getElementById("ranking-level-count"),
   authStartForm: document.getElementById("auth-start-form"),
   authMode: document.getElementById("auth-mode"),
-  authMethod: document.getElementById("auth-method"),
-  authContact: document.getElementById("auth-contact"),
-  authContactLabel: document.getElementById("auth-contact-label"),
   authRegisterFields: document.getElementById("auth-register-fields"),
   authGdUsername: document.getElementById("auth-gd-username"),
-  authVerifyForm: document.getElementById("auth-verify-form"),
+  authPassword: document.getElementById("auth-password"),
   authSession: document.getElementById("auth-session"),
   authSessionProfile: document.getElementById("auth-session-profile"),
   authStatus: document.getElementById("auth-status"),
@@ -29,8 +26,6 @@ const rankingElements = {
   adminList: document.getElementById("admin-pending-list"),
   adminLogout: document.getElementById("admin-logout")
 };
-
-let activeChallengeId = "";
 
 function showRankingMessage(element, message, state = "") {
   element.textContent = message;
@@ -61,39 +56,27 @@ function getUploadErrorMessage(error) {
 }
 
 function updateAuthFields() {
-  const isEmail = rankingElements.authMethod.value === "email";
-  rankingElements.authContact.type = isEmail ? "email" : "tel";
-  rankingElements.authContact.autocomplete = isEmail ? "email" : "tel";
-  rankingElements.authContact.inputMode = isEmail ? "email" : "tel";
-  rankingElements.authContact.placeholder = isEmail ? "nombre@ejemplo.com" : "+34123456789";
-  rankingElements.authContactLabel.textContent = isEmail
-    ? "Correo electrónico"
-    : "Teléfono con código internacional";
   const isRegistration = rankingElements.authMode.value === "register";
   rankingElements.authRegisterFields.hidden = !isRegistration;
   rankingElements.authGdUsername.required = isRegistration;
+  rankingElements.authPassword.autocomplete = isRegistration ? "new-password" : "current-password";
 }
 
 function showAuthenticatedProfile(profile) {
   rankingElements.authStartForm.hidden = true;
-  rankingElements.authVerifyForm.hidden = true;
   rankingElements.authSession.hidden = false;
   rankingElements.proofForm.hidden = false;
-  const gdId = profile.gdProfileId ? ` · GD ID ${profile.gdProfileId}` : "";
-  rankingElements.authSessionProfile.textContent = `Sesión iniciada como ${profile.gdUsername}${gdId}`;
-  showRankingMessage(rankingElements.authStatus, "Tu contacto está verificado. Ya puedes enviar pruebas.", "success");
+  rankingElements.authSessionProfile.textContent = `Sesión iniciada como ${profile.gdUsername}`;
+  showRankingMessage(rankingElements.authStatus, "Sesión iniciada. Ya puedes enviar pruebas.", "success");
 }
 
 function showLoggedOut() {
-  activeChallengeId = "";
   rankingElements.authStartForm.hidden = false;
-  rankingElements.authVerifyForm.hidden = true;
   rankingElements.authSession.hidden = true;
   rankingElements.proofForm.hidden = true;
   rankingElements.authStartForm.reset();
-  rankingElements.authVerifyForm.reset();
   updateAuthFields();
-  showRankingMessage(rankingElements.authStatus, "Verifica tu correo o teléfono para enviar una prueba.");
+  showRankingMessage(rankingElements.authStatus, "Inicia sesión para enviar una prueba.");
 }
 
 async function loadAuthState() {
@@ -106,63 +89,30 @@ async function loadAuthState() {
   }
 }
 
-async function requestAuthCode(event) {
+async function submitPasswordAuth(event) {
   event.preventDefault();
   if (!rankingElements.authStartForm.reportValidity()) return;
 
   const formData = new FormData(rankingElements.authStartForm);
   const payload = {
     mode: formData.get("mode"),
-    method: formData.get("method"),
-    contact: formData.get("contact")
+    gdUsername: formData.get("gdUsername"),
+    password: formData.get("password")
   };
-  if (payload.mode === "register") {
-    payload.gdUsername = formData.get("gdUsername");
-    payload.gdProfileId = formData.get("gdProfileId");
-  }
 
   const button = document.getElementById("auth-request-submit");
   button.disabled = true;
-  showRankingMessage(rankingElements.authStatus, "Enviando código de verificación…");
+  showRankingMessage(rankingElements.authStatus, payload.mode === "register" ? "Creando cuenta…" : "Iniciando sesión…");
   try {
-    const result = await requestApi("/auth/challenge", {
+    const result = await requestApi(payload.mode === "register" ? "/auth/register" : "/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
     });
-    activeChallengeId = result.challengeId;
-    rankingElements.authStartForm.hidden = true;
-    rankingElements.authVerifyForm.hidden = false;
-    rankingElements.authStartForm.reset();
-    const verificationMessage = result.developmentCode
-      ? `${result.message} Modo local: usa el código ${result.developmentCode}.`
-      : result.message;
-    showRankingMessage(rankingElements.authStatus, verificationMessage, "success");
-  } catch (error) {
-    showRankingMessage(rankingElements.authStatus, `No se pudo enviar el código: ${error.message}`, "error");
-  } finally {
-    button.disabled = false;
-  }
-}
-
-async function verifyAuthCode(event) {
-  event.preventDefault();
-  if (!activeChallengeId || !rankingElements.authVerifyForm.reportValidity()) return;
-  const code = new FormData(rankingElements.authVerifyForm).get("code");
-  const button = document.getElementById("auth-verify-submit");
-  button.disabled = true;
-  showRankingMessage(rankingElements.authStatus, "Verificando el código…");
-  try {
-    const result = await requestApi("/auth/verify", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ challengeId: activeChallengeId, code })
-    });
-    activeChallengeId = "";
     showAuthenticatedProfile(result.profile);
-    rankingElements.authVerifyForm.reset();
+    rankingElements.authStartForm.reset();
   } catch (error) {
-    showRankingMessage(rankingElements.authStatus, `No se pudo verificar el código: ${error.message}`, "error");
+    showRankingMessage(rankingElements.authStatus, `${payload.mode === "register" ? "No se pudo crear la cuenta" : "No se pudo iniciar sesión"}: ${error.message}`, "error");
   } finally {
     button.disabled = false;
   }
@@ -182,15 +132,14 @@ function setupProofLevelOptions() {
   allDemons.forEach(demon => {
     const option = document.createElement("option");
     option.value = String(demon.rank);
-    option.textContent = `#${demon.rank} · ${demon.name} · GD ID ${demon.gdId || "sin verificar"}`;
+    option.textContent = `#${demon.rank} · ${demon.name}`;
     rankingElements.proofLevel.appendChild(option);
   });
 }
 
 function playerKey(record) {
   if (record.accountId) return `account:${record.accountId}`;
-  const profileId = String(record.gdProfileId || "").trim();
-  return profileId ? `gd:${profileId}` : `name:${record.playerName.trim().toLocaleLowerCase()}`;
+  return `name:${record.playerName.trim().toLocaleLowerCase()}`;
 }
 
 function buildLeaderboard(records) {
@@ -203,7 +152,6 @@ function buildLeaderboard(records) {
       player = {
         key,
         name: record.gdUsername || record.playerName,
-        gdProfileId: record.gdProfileId || "",
         points: 0,
         levels: new Map()
       };
@@ -240,7 +188,7 @@ function createLeaderboardEntry(player, position) {
   const name = document.createElement("strong");
   name.textContent = player.name;
   const profile = document.createElement("small");
-  profile.textContent = player.gdProfileId ? `GD ID ${player.gdProfileId}` : "Cuenta con contacto verificado";
+  profile.textContent = "Cuenta verificada";
   nameWrap.append(name, profile);
 
   const levels = document.createElement("span");
@@ -326,7 +274,7 @@ async function createPendingSubmission(record) {
   const title = document.createElement("h3");
   title.textContent = `${record.playerName} · ${record.levelName}`;
   const metadata = document.createElement("p");
-  metadata.textContent = `Jugador ${record.gdProfileId || "sin ID"} · Nivel ${record.levelId ? `GD #${record.levelId}` : "(ID sin verificar)"} · ${record.attempts} intentos · ${record.points} puntos`;
+  metadata.textContent = `Jugador ${record.gdUsername || record.playerName} · Nivel ${record.levelId ? `GD #${record.levelId}` : ""} · ${record.attempts} intentos · ${record.points} puntos`;
   const date = document.createElement("small");
   date.textContent = new Date(record.createdAt).toLocaleString();
   details.append(title, metadata, date);
@@ -423,10 +371,7 @@ function logoutAdmin() {
 setupProofLevelOptions();
 updateAuthFields();
 rankingElements.authMode.addEventListener("change", updateAuthFields);
-rankingElements.authMethod.addEventListener("change", updateAuthFields);
-rankingElements.authStartForm.addEventListener("submit", requestAuthCode);
-rankingElements.authVerifyForm.addEventListener("submit", verifyAuthCode);
-document.getElementById("auth-cancel").addEventListener("click", showLoggedOut);
+rankingElements.authStartForm.addEventListener("submit", submitPasswordAuth);
 document.getElementById("auth-logout").addEventListener("click", logoutPlayer);
 rankingElements.proofForm.addEventListener("submit", submitProof);
 document.getElementById("admin-toggle").addEventListener("click", () => {

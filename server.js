@@ -111,6 +111,21 @@ function readUsers() {
   return readJsonArray(USERS_FILE, "El archivo de cuentas");
 }
 
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16).toString("base64url");
+  const hash = crypto.scryptSync(password, salt, 64).toString("base64url");
+  return `${salt}.${hash}`;
+}
+
+function verifyPassword(password, encodedHash) {
+  const [salt, storedHash] = String(encodedHash).split(".");
+  if (!salt || !storedHash) return false;
+  const suppliedHash = crypto.scryptSync(password, salt, 64);
+  const expectedHash = Buffer.from(storedHash, "base64url");
+  return suppliedHash.length === expectedHash.length &&
+    crypto.timingSafeEqual(suppliedHash, expectedHash);
+}
+
 function readChallenges() {
   return readJsonArray(CHALLENGES_FILE, "El archivo de códigos de acceso");
 }
@@ -205,7 +220,7 @@ function findUserByContact(users, method, contact) {
 }
 
 function publicProfile(user) {
-  return { gdUsername: user.gdUsername, gdProfileId: user.gdProfileId || "" };
+  return { gdUsername: user.gdUsername };
 }
 
 async function deliverVerificationCode(method, contact, code) {
@@ -362,7 +377,6 @@ function publicSubmission(record) {
     accountId: record.accountId || "",
     playerName: record.gdUsername || record.playerName,
     gdUsername: record.gdUsername || record.playerName,
-    gdProfileId: record.gdProfileId,
     levelRank: record.levelRank,
     levelName: record.levelName,
     levelId: record.levelId,
@@ -434,6 +448,55 @@ app.get("/api/auth/me", (request, response, next) => {
     response.set("Cache-Control", "no-store").json(
       user ? { authenticated: true, profile: publicProfile(user) } : { authenticated: false }
     );
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.post("/api/auth/register", authChallengeLimiter, (request, response, next) => {
+  try {
+    const gdUsername = typeof request.body?.gdUsername === "string" ? request.body.gdUsername.trim() : "";
+    const password = typeof request.body?.password === "string" ? request.body.password : "";
+    if (gdUsername.length < 1 || gdUsername.length > 32 || /[\u0000-\u001f\u007f]/.test(gdUsername)) {
+      throw new HttpError(400, "El usuario GD debe tener entre 1 y 32 caracteres.");
+    }
+    if (password.length < 8 || password.length > 128) {
+      throw new HttpError(400, "La contraseña debe tener entre 8 y 128 caracteres.");
+    }
+
+    const users = readUsers();
+    if (users.some(user => user.gdUsername.toLocaleLowerCase() === gdUsername.toLocaleLowerCase())) {
+      throw new HttpError(409, "Ya existe una cuenta con ese usuario de Geometry Dash.");
+    }
+
+    const user = {
+      id: crypto.randomUUID(),
+      gdUsername,
+      passwordHash: hashPassword(password),
+      createdAt: new Date().toISOString()
+    };
+    users.push(user);
+    writeJsonArray(USERS_FILE, users);
+    response.set("Set-Cookie", createSessionCookie(user.id));
+    response.status(201).json({ authenticated: true, profile: publicProfile(user) });
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.post("/api/auth/login", authChallengeLimiter, (request, response, next) => {
+  try {
+    const gdUsername = typeof request.body?.gdUsername === "string" ? request.body.gdUsername.trim() : "";
+    const password = typeof request.body?.password === "string" ? request.body.password : "";
+    const user = readUsers().find(item =>
+      item.gdUsername.toLocaleLowerCase() === gdUsername.toLocaleLowerCase()
+    );
+    if (!user || !verifyPassword(password, user.passwordHash)) {
+      throw new HttpError(401, "Usuario o contraseña incorrectos.");
+    }
+
+    response.set("Set-Cookie", createSessionCookie(user.id));
+    response.json({ authenticated: true, profile: publicProfile(user) });
   } catch (error) {
     next(error);
   }

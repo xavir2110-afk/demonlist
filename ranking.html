@@ -60,7 +60,7 @@
         <p>Crea una cuenta o inicia sesión. Tu usuario GD aparecerá en el ranking y la victoria se publicará cuando Xavier apruebe el video.</p>
         <section class="ranking-account" aria-labelledby="account-title">
           <h3 id="account-title">Cuenta de jugador</h3>
-          <p>Acceso con un código de un solo uso; nunca te pediremos una contraseña.</p>
+          <p>Inicia sesión con tu usuario de Geometry Dash y una contraseña.</p>
           <form id="auth-start-form" class="proof-form">
             <label for="auth-mode">Acceso</label>
             <select id="auth-mode" name="mode" required>
@@ -68,30 +68,15 @@
               <option value="login">Iniciar sesión</option>
             </select>
 
-            <label for="auth-method">Método</label>
-            <select id="auth-method" name="method" required>
-              <option value="email">Correo</option>
-              <option value="phone">Teléfono</option>
-            </select>
-
-            <label for="auth-contact" id="auth-contact-label">Correo electrónico</label>
-            <input id="auth-contact" name="contact" type="email" maxlength="254" autocomplete="email" required>
-
             <div class="auth-register-fields" id="auth-register-fields">
               <label for="auth-gd-username">Usuario de Geometry Dash</label>
               <input id="auth-gd-username" name="gdUsername" type="text" minlength="1" maxlength="32" autocomplete="nickname" required>
-              <label for="auth-gd-id">ID de jugador GD <span>(opcional)</span></label>
-              <input id="auth-gd-id" name="gdProfileId" type="text" maxlength="24" inputmode="numeric" placeholder="Tu ID de cuenta">
             </div>
 
-            <button class="ranking-action-button" id="auth-request-submit" type="submit">ENVIAR CÓDIGO</button>
-          </form>
+            <label for="auth-password">Contraseña</label>
+            <input id="auth-password" name="password" type="password" minlength="8" maxlength="128" autocomplete="current-password" required>
 
-          <form id="auth-verify-form" class="proof-form" hidden>
-            <label for="auth-code">Código de 6 cifras</label>
-            <input id="auth-code" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="one-time-code" required>
-            <button class="ranking-action-button" id="auth-verify-submit" type="submit">VERIFICAR Y ENTRAR</button>
-            <button class="auth-cancel-button" id="auth-cancel" type="button">Cambiar datos</button>
+            <button class="ranking-action-button" id="auth-request-submit" type="submit">CONTINUAR</button>
           </form>
 
           <div class="auth-session" id="auth-session" hidden>
