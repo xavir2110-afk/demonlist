@@ -2887,3 +2887,215 @@ body.demon-list-page::before {
 @media (prefers-reduced-motion: reduce) {
   .demon-list-page .demon-card.rank-1 { animation: none; }
 }
+
+@media (max-width: 600px) {
+  body { overflow-x: hidden; }
+
+  .demon-list-page .navbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .demon-list-page .user-badge {
+    min-width: 0;
+    justify-content: center;
+    gap: 7px;
+    padding: 5px 8px;
+  }
+
+  .demon-list-page .user-avatar { width: 30px; height: 30px; }
+  .demon-list-page .user-name { font-size: 0.7rem; }
+
+  .demon-list-page .nav-center {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+    width: 100%;
+    padding: 7px;
+  }
+
+  .demon-list-page .nav-btn {
+    min-width: 0;
+    padding: 9px 5px;
+    font-size: 0.62rem;
+    letter-spacing: 0.2px;
+    text-align: center;
+  }
+
+  .demon-list-page .hero {
+    width: calc(100% - 24px);
+    margin-top: 15px;
+    padding: 27px 15px 24px;
+  }
+
+  .demon-list-page .hero h1 { font-size: clamp(1.7rem, 8vw, 2.2rem); letter-spacing: 1px; }
+  .demon-list-page .hero p { font-size: 0.8rem; line-height: 1.5; }
+  .demon-list-page .list-container { gap: 13px; padding: 20px 12px 35px; }
+
+  .demon-list-page .demon-card,
+  .demon-list-page .demon-card.rank-1 {
+    display: grid;
+    grid-template-columns: 38px minmax(76px, 30%) minmax(0, 1fr);
+    gap: 10px;
+    min-height: 0;
+    padding: 12px;
+  }
+
+  .demon-list-page .demon-card .rank {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    align-self: start;
+    padding: 5px 2px;
+    font-size: 0.85rem;
+  }
+
+  .demon-list-page .demon-card .rank-medal { width: 18px; height: 18px; font-size: 0.6rem; }
+
+  .demon-list-page .demon-card .thumbnail,
+  .demon-list-page .demon-card.rank-1 .thumbnail {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    align-self: start;
+  }
+
+  .demon-list-page .demon-card .info {
+    grid-column: 3;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  .demon-list-page .info h2 { font-size: 0.9rem; line-height: 1.2; overflow-wrap: anywhere; }
+  .demon-list-page .info .publisher { font-size: 0.68rem; line-height: 1.4; }
+  .demon-list-page .tags { gap: 5px; margin-top: 6px; }
+  .demon-list-page .tag { padding: 3px 5px; font-size: 0.56rem; }
+
+  .demon-list-page .card-right {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .demon-list-page .difficulty,
+  .demon-list-page .points-badge,
+  .demon-list-page .gd-id-badge { padding: 5px 7px; font-size: 0.62rem; }
+
+  .roulette-page > header { align-items: stretch; gap: 10px; padding: 12px; }
+  .roulette-page .logo { font-size: 0.92rem; letter-spacing: 1px; text-align: center; }
+  .roulette-header-links { justify-content: center; }
+  .roulette-page .nav-btn { flex: 1; padding: 9px 10px; text-align: center; }
+  .roulette-page .container { gap: 14px; padding: 16px 12px 28px; }
+  .roulette-page .roulette-rules-summary { padding: 14px; }
+  .roulette-page .target-banner { padding: 13px; overflow-wrap: anywhere; }
+  .roulette-page .target-banner .goal { font-size: clamp(1.4rem, 7vw, 2rem); }
+  .roulette-page .wheel-wrapper { width: min(78vw, 320px); height: auto; aspect-ratio: 1; margin: 8px 0; }
+  .roulette-page .spin-btn { width: min(100%, 340px); padding: 13px 15px; font-size: 0.95rem; }
+  .roulette-page .history-section { padding: 13px 10px; }
+  .roulette-page .history-section h2 { align-items: stretch; flex-direction: column; gap: 10px; font-size: 1rem; line-height: 1.4; }
+  .roulette-page .clear-btn { min-height: 40px; }
+  .roulette-page .history-table { min-width: 620px; }
+  .roulette-page .history-table th,
+  .roulette-page .history-table td { padding: 10px 8px; }
+
+  .challenge-header { align-items: flex-start; flex-direction: column; gap: 10px; padding: 12px 15px; }
+  .challenge-header nav { width: 100%; justify-content: space-between; gap: 10px; }
+  .challenge-header nav a { font-size: 0.72rem; }
+  .challenge-hub { width: calc(100% - 24px); padding: 20px 0 36px; }
+  .challenge-hub-hero { min-height: 0; gap: 18px; padding: 15px 13px 0; }
+  .challenge-hero-topline { flex-wrap: wrap; gap: 8px; font-size: 0.55rem; }
+  .challenge-hub-status { font-size: 0.52rem; }
+  .challenge-hub-hero h1 { max-width: 230px; font-size: clamp(2rem, 10vw, 2.6rem); }
+  .challenge-hub-hero p { max-width: 240px; font-size: 0.78rem; line-height: 1.5; }
+  .challenge-hero-footer { gap: 8px; font-size: 0.5rem; }
+  .challenge-hero-footer span { gap: 4px; }
+  .challenge-section-heading { gap: 10px; flex-wrap: wrap; }
+  .challenge-section-heading h2 { font-size: 1.05rem; }
+  .challenge-active-count { font-size: 0.52rem; }
+  .challenge-card { min-height: 0; }
+  .challenge-card-art { height: 155px; }
+  .challenge-card-copy { padding: 16px; }
+  .challenge-card-copy .challenge-kicker { font-size: 0.58rem; line-height: 1.5; }
+  .challenge-card-copy h2 { font-size: 1.2rem; }
+  .challenge-card-copy p { min-height: 0; font-size: 0.82rem; }
+  .challenge-card-meta span { font-size: 0.62rem; }
+  .challenge-coming-soon { min-height: 0; padding: 20px 16px; }
+  .challenge-coming-copy { max-width: 75%; }
+  .challenge-coming-copy h2 { font-size: 1.25rem; }
+  .challenge-coming-copy p { font-size: 0.75rem; }
+  .challenge-coming-status { font-size: 0.5rem; }
+  .challenge-ranking-link { align-items: flex-start; gap: 10px; padding: 13px; }
+  .challenge-ranking-link small { max-width: none; font-size: 0.72rem; line-height: 1.5; }
+
+  .ranking-header { align-items: stretch; flex-direction: column; gap: 10px; padding: 12px; }
+  .ranking-brand { font-size: 0.76rem; text-align: center; }
+  .ranking-header nav { justify-content: space-between; gap: 8px; }
+  .ranking-header nav a { font-size: 0.68rem; }
+  .ranking-container { width: calc(100% - 24px); padding: 14px 0 35px; }
+  .ranking-hero { min-height: 0; padding: 22px 16px; }
+  .ranking-hero h1 { max-width: 210px; font-size: clamp(1.8rem, 9vw, 2.35rem); }
+  .ranking-hero-copy > p { max-width: 230px; font-size: 0.78rem; }
+  .ranking-kicker { font-size: 0.56rem; line-height: 1.5; }
+  .ranking-stats { gap: 12px 15px; }
+  .ranking-stats span { font-size: 0.52rem; }
+  .ranking-flame-core { right: -32px; bottom: 18px; width: 95px; height: 95px; }
+  .ranking-flame-core strong { font-size: 2.2rem; }
+  .ranking-layout { gap: 14px; margin-top: 14px; }
+  .ranking-board { padding: 15px 11px; }
+  .ranking-section-heading { align-items: flex-start; gap: 8px; }
+  .ranking-section-heading h2,
+  .ranking-submit-panel h2 { font-size: 1.15rem; }
+  .ranking-explainer,
+  .ranking-submit-panel > p { font-size: 0.76rem; line-height: 1.55; }
+  .ranking-player { grid-template-columns: 32px minmax(0, 1fr) 55px 64px; gap: 6px; padding: 9px 7px; }
+  .ranking-player-name strong { font-size: 0.72rem; }
+  .ranking-player-name small,
+  .ranking-player-levels { font-size: 0.58rem; }
+  .ranking-player-points { font-size: 0.61rem; }
+  .ranking-submit-panel,
+  .ranking-admin-panel { padding: 15px 12px; }
+  .ranking-account { padding: 12px; }
+  .proof-form label,
+  .admin-login label { font-size: 0.68rem; line-height: 1.45; }
+  .proof-form input,
+  .proof-form select,
+  .admin-login input { min-height: 42px; font-size: 0.8rem; }
+  .proof-form input[type="file"] { font-size: 0.66rem; }
+  .ranking-action-button { min-height: 44px; font-size: 0.68rem; }
+  .ranking-admin-panel { overflow-wrap: anywhere; }
+  .tide-rules-screen { align-items: start; padding: 10px; }
+  .tide-rules-panel { margin: auto 0; padding: 18px 14px; }
+  .tide-rule-grid { grid-template-columns: 1fr; }
+  .tide-rule-card { min-height: 0; }
+}
+
+@media (max-width: 380px) {
+  .demon-list-page .demon-card,
+  .demon-list-page .demon-card.rank-1 {
+    grid-template-columns: 34px minmax(68px, 28%) minmax(0, 1fr);
+    gap: 7px;
+    padding: 10px;
+  }
+
+  .demon-list-page .info h2 { font-size: 0.82rem; }
+  .demon-list-page .difficulty,
+  .demon-list-page .points-badge,
+  .demon-list-page .gd-id-badge { font-size: 0.56rem; }
+  .challenge-coming-copy { max-width: 78%; }
+  .challenge-hero-footer { gap: 6px; font-size: 0.44rem; }
+  .ranking-player { grid-template-columns: 29px minmax(0, 1fr) 48px 58px; gap: 5px; }
+  .tide-page .tide-header { align-items: stretch; flex-direction: column; }
+  .tide-header-actions { width: 100%; }
+  .tide-header-actions > * { flex: 1; text-align: center; }
+  .tide-page .tide-back { padding: 8px 5px; font-size: 0.62rem; }
+  .tide-rules-topline { gap: 7px; }
+}
