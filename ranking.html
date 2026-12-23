@@ -41,15 +41,6 @@
           <span class="ranking-live"><i></i> VERIFICADO</span>
         </div>
         <p class="ranking-explainer">Registra los niveles completados con video aprobado. Cada nivel suma una sola vez y acredita los puntos de su carta.</p>
-        <div class="proof-requirements">
-          <strong>Requisitos de la prueba</strong>
-          <ul>
-            <li>Graba la pantalla desde el inicio del intento hasta el 100% completado, sin cortes.</li>
-            <li>La grabación debe permitir escuchar claramente los clics o pulsaciones de juego.</li>
-            <li>El nivel debe hacerse desde tu cuenta sin hacks, cheats, velocidad modificada ni herramientas que automaticen la victoria.</li>
-            <li>Usa el mismo usuario de Geometry Dash registrado en tu cuenta. Xavier puede rechazar pruebas dudosas o incompletas.</li>
-          </ul>
-        </div>
         <p class="ranking-api-status" id="ranking-status" role="status">Conectando con el servidor…</p>
         <div class="ranking-list" id="ranking-list" aria-live="polite"></div>
       </section>
@@ -60,7 +51,7 @@
         <p>Crea una cuenta o inicia sesión. Tu usuario GD aparecerá en el ranking y la victoria se publicará cuando Xavier apruebe el video.</p>
         <section class="ranking-account" aria-labelledby="account-title">
           <h3 id="account-title">Cuenta de jugador</h3>
-          <p>Inicia sesión con tu usuario de Geometry Dash y una contraseña.</p>
+          <p>Regístrate verificando tu correo o teléfono. Después podrás iniciar sesión con tu usuario GD y contraseña.</p>
           <form id="auth-start-form" class="proof-form">
             <label for="auth-mode">Acceso</label>
             <select id="auth-mode" name="mode" required>
@@ -68,15 +59,30 @@
               <option value="login">Iniciar sesión</option>
             </select>
 
+            <label for="auth-gd-username">Usuario de Geometry Dash</label>
+            <input id="auth-gd-username" name="gdUsername" type="text" minlength="1" maxlength="32" autocomplete="nickname" required>
+
             <div class="auth-register-fields" id="auth-register-fields">
-              <label for="auth-gd-username">Usuario de Geometry Dash</label>
-              <input id="auth-gd-username" name="gdUsername" type="text" minlength="1" maxlength="32" autocomplete="nickname" required>
+              <label for="auth-method">Verificación por</label>
+              <select id="auth-method" name="method">
+                <option value="email">Correo electrónico</option>
+                <option value="phone">Teléfono</option>
+              </select>
+              <label for="auth-contact" id="auth-contact-label">Correo electrónico</label>
+              <input id="auth-contact" name="contact" type="email" maxlength="254" autocomplete="email">
             </div>
 
             <label for="auth-password">Contraseña</label>
             <input id="auth-password" name="password" type="password" minlength="8" maxlength="128" autocomplete="current-password" required>
 
-            <button class="ranking-action-button" id="auth-request-submit" type="submit">CONTINUAR</button>
+            <button class="ranking-action-button" id="auth-request-submit" type="submit">ENVIAR CÓDIGO</button>
+          </form>
+
+          <form id="auth-verify-form" class="proof-form" hidden>
+            <label for="auth-code">Código de verificación</label>
+            <input id="auth-code" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="one-time-code" required>
+            <button class="ranking-action-button" id="auth-verify-submit" type="submit">VERIFICAR Y CREAR CUENTA</button>
+            <button class="auth-cancel-button" id="auth-cancel" type="button">CAMBIAR DATOS</button>
           </form>
 
           <div class="auth-session" id="auth-session" hidden>
@@ -96,6 +102,17 @@
           <input id="proof-attempts" name="attempts" type="number" min="1" step="1" value="1" required>
 
           <div class="proof-required">PRUEBA DE COMPLETADO <strong>100%</strong></div>
+
+          <details class="proof-requirements">
+            <summary><span class="requirements-help-icon" aria-hidden="true">?</span><span>Requisitos para verificar el nivel completado</span></summary>
+            <ul>
+              <li>Graba la pantalla desde el inicio del intento hasta que aparezca el 100%, sin cortes ni pausas.</li>
+              <li>El audio debe permitir escuchar claramente los clics o pulsaciones durante el nivel.</li>
+              <li>Completa el nivel sin hacks, cheats, velocidad modificada ni herramientas que automaticen la victoria.</li>
+              <li>La cuenta de Geometry Dash que aparece en la prueba debe corresponder al usuario registrado.</li>
+              <li>La prueba será revisada por Xavier; si no se puede comprobar el completado, será rechazada.</li>
+            </ul>
+          </details>
 
           <label for="proof-video">Video de prueba <span>(MP4, WebM o MOV · máx. 100 MB)</span></label>
           <input id="proof-video" name="proofFile" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" required>

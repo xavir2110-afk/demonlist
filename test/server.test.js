@@ -60,19 +60,33 @@ function createSubmission(playerName, levelRank, attempts = 4, gdProfileId = "12
   return form;
 }
 
-async function registerPlayer(contact, gdUsername, gdProfileId, method = "email") {
-  const registerResponse = await fetch(`${baseUrl}/api/auth/register`, {
+async function registerPlayer(contact, gdUsername, _gdProfileId, method = "email") {
+  const challengeResponse = await fetch(`${baseUrl}/api/auth/challenge`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
+      mode: "register",
+      method,
+      contact,
       gdUsername,
       password: "test-password-123"
     })
   });
-  assert.equal(registerResponse.status, 201);
-  const result = await registerResponse.json();
+  assert.equal(challengeResponse.status, 202);
+  const { challengeId } = await challengeResponse.json();
+  assert.match(lastVerificationCode, /^\d{6}$/);
+  const pendingChallenges = JSON.parse(fs.readFileSync(path.join(dataDirectory, "auth-challenges.json"), "utf8"));
+  assert.notEqual(pendingChallenges[0].codeHash, lastVerificationCode);
+
+  const verificationResponse = await fetch(`${baseUrl}/api/auth/verify`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ challengeId, code: lastVerificationCode })
+  });
+  assert.equal(verificationResponse.status, 200);
+  const result = await verificationResponse.json();
   assert.equal(result.profile.gdUsername, gdUsername);
-  return registerResponse.headers.get("set-cookie").split(";")[0];
+  return verificationResponse.headers.get("set-cookie").split(";")[0];
 }
 
 test("keeps submissions private until approved and removes rejected proofs", async () => {
@@ -92,6 +106,14 @@ test("keeps submissions private until approved and removes rejected proofs", asy
   const playerCookie = await registerPlayer("player@example.com", "Player One", "123456");
   const privateUsersFile = fs.readFileSync(path.join(dataDirectory, "users.json"), "utf8");
   assert.doesNotMatch(privateUsersFile, /player@example\.com/);
+
+  const loginResponse = await fetch(`${baseUrl}/api/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ gdUsername: "Player One", password: "test-password-123" })
+  });
+  assert.equal(loginResponse.status, 200);
+  assert.equal((await loginResponse.json()).profile.gdUsername, "Player One");
 
   const invalidPercentForm = createSubmission("Invalid Percent", 3);
   invalidPercentForm.set("percent", "99");

@@ -409,7 +409,24 @@ const upload = multer({
 const app = express();
 if (process.env.TRUST_PROXY === "true") app.set("trust proxy", 1);
 app.disable("x-powered-by");
-app.use(helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: { policy: "same-origin" } }));
+app.use(helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: { policy: "cross-origin" } }));
+app.use((request, response, next) => {
+  const origin = request.get("origin") || "";
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+    response.set({
+      "Access-Control-Allow-Origin": origin,
+      "Access-Control-Allow-Credentials": "true",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Vary": "Origin"
+    });
+  }
+  if (request.method === "OPTIONS") {
+    response.sendStatus(204);
+    return;
+  }
+  next();
+});
 app.use(express.json({ limit: "16kb" }));
 
 const submissionLimiter = rateLimit({
@@ -453,37 +470,6 @@ app.get("/api/auth/me", (request, response, next) => {
   }
 });
 
-app.post("/api/auth/register", authChallengeLimiter, (request, response, next) => {
-  try {
-    const gdUsername = typeof request.body?.gdUsername === "string" ? request.body.gdUsername.trim() : "";
-    const password = typeof request.body?.password === "string" ? request.body.password : "";
-    if (gdUsername.length < 1 || gdUsername.length > 32 || /[\u0000-\u001f\u007f]/.test(gdUsername)) {
-      throw new HttpError(400, "El usuario GD debe tener entre 1 y 32 caracteres.");
-    }
-    if (password.length < 8 || password.length > 128) {
-      throw new HttpError(400, "La contraseña debe tener entre 8 y 128 caracteres.");
-    }
-
-    const users = readUsers();
-    if (users.some(user => user.gdUsername.toLocaleLowerCase() === gdUsername.toLocaleLowerCase())) {
-      throw new HttpError(409, "Ya existe una cuenta con ese usuario de Geometry Dash.");
-    }
-
-    const user = {
-      id: crypto.randomUUID(),
-      gdUsername,
-      passwordHash: hashPassword(password),
-      createdAt: new Date().toISOString()
-    };
-    users.push(user);
-    writeJsonArray(USERS_FILE, users);
-    response.set("Set-Cookie", createSessionCookie(user.id));
-    response.status(201).json({ authenticated: true, profile: publicProfile(user) });
-  } catch (error) {
-    next(error);
-  }
-});
-
 app.post("/api/auth/login", authChallengeLimiter, (request, response, next) => {
   try {
     const gdUsername = typeof request.body?.gdUsername === "string" ? request.body.gdUsername.trim() : "";
@@ -505,20 +491,22 @@ app.post("/api/auth/login", authChallengeLimiter, (request, response, next) => {
 app.post("/api/auth/challenge", authChallengeLimiter, async (request, response, next) => {
   try {
     const { method, mode } = request.body || {};
-    if (!["register", "login"].includes(mode)) throw new HttpError(400, "Elige crear cuenta o iniciar sesión.");
+    if (mode !== "register") throw new HttpError(400, "Elige crear cuenta.");
     const contact = validateContact(method, typeof request.body.contact === "string" ? request.body.contact : "");
-
-    let gdUsername = "";
-    let gdProfileId = "";
-    if (mode === "register") {
-      gdUsername = typeof request.body.gdUsername === "string" ? request.body.gdUsername.trim() : "";
-      gdProfileId = typeof request.body.gdProfileId === "string" ? request.body.gdProfileId.trim() : "";
-      if (gdUsername.length < 1 || gdUsername.length > 32 || /[\u0000-\u001f\u007f]/.test(gdUsername)) {
-        throw new HttpError(400, "El usuario GD debe tener entre 1 y 32 caracteres.");
-      }
-      if (gdProfileId && !/^\d{1,24}$/.test(gdProfileId)) {
-        throw new HttpError(400, "El ID de Geometry Dash debe contener solo números.");
-      }
+    const gdUsername = typeof request.body.gdUsername === "string" ? request.body.gdUsername.trim() : "";
+    const password = typeof request.body.password === "string" ? request.body.password : "";
+    if (gdUsername.length < 1 || gdUsername.length > 32 || /[\u0000-\u001f\u007f]/.test(gdUsername)) {
+      throw new HttpError(400, "El usuario GD debe tener entre 1 y 32 caracteres.");
+    }
+    if (password.length < 8 || password.length > 128) {
+      throw new HttpError(400, "La contraseña debe tener entre 8 y 128 caracteres.");
+    }
+    const users = readUsers();
+    if (users.some(user => user.gdUsername.toLocaleLowerCase() === gdUsername.toLocaleLowerCase())) {
+      throw new HttpError(409, "Ya existe una cuenta con ese usuario de Geometry Dash.");
+    }
+    if (findUserByContact(users, method, contact)) {
+      throw new HttpError(409, "Ya existe una cuenta con ese correo o teléfono.");
     }
 
     const now = Date.now();
@@ -538,7 +526,7 @@ app.post("/api/auth/challenge", authChallengeLimiter, async (request, response, 
       contactMethod: method,
       encryptedContact: encryptPrivateValue(contact),
       gdUsername,
-      gdProfileId,
+      passwordHash: hashPassword(password),
       codeHash: challengeCodeHash(id, code).toString("base64url"),
       attemptsRemaining: 5,
       createdAt: now,
@@ -580,6 +568,10 @@ app.post("/api/auth/verify", authVerifyLimiter, (request, response, next) => {
       writeChallenges(challenges.filter(item => item.expiresAt > now && item.id !== challengeId));
       throw new HttpError(410, "El código caducó. Solicita uno nuevo.");
     }
+    if (challenge.mode !== "register" || typeof challenge.passwordHash !== "string") {
+      writeChallenges(challenges.filter(item => item.id !== challengeId));
+      throw new HttpError(410, "Este código pertenece a un registro anterior. Solicita uno nuevo.");
+    }
 
     const suppliedHash = challengeCodeHash(challenge.id, code);
     const storedHash = Buffer.from(challenge.codeHash, "base64url");
@@ -593,34 +585,22 @@ app.post("/api/auth/verify", authVerifyLimiter, (request, response, next) => {
       throw new HttpError(400, `Código incorrecto. Quedan ${challenge.attemptsRemaining} intentos.`);
     }
 
-    const contact = decryptPrivateValue(challenge.encryptedContact);
     const users = readUsers();
-    let user = findUserByContact(users, challenge.contactMethod, contact);
-    if (challenge.mode === "register") {
-      if (user) {
-        writeChallenges(challenges.filter(item => item.id !== challengeId));
-        throw new HttpError(409, "Ya existe una cuenta con ese correo o teléfono. Inicia sesión.");
-      }
-      if (challenge.gdProfileId && users.some(item => item.gdProfileId === challenge.gdProfileId)) {
-        writeChallenges(challenges.filter(item => item.id !== challengeId));
-        throw new HttpError(409, "Ese ID de Geometry Dash ya está vinculado a otra cuenta.");
-      }
-      if (users.some(item => item.gdUsername.toLocaleLowerCase() === challenge.gdUsername.toLocaleLowerCase())) {
-        writeChallenges(challenges.filter(item => item.id !== challengeId));
-        throw new HttpError(409, "Ese usuario GD ya está vinculado a otra cuenta.");
-      }
-      user = {
-        id: crypto.randomUUID(),
-        contactMethod: challenge.contactMethod,
-        encryptedContact: challenge.encryptedContact,
-        gdUsername: challenge.gdUsername,
-        gdProfileId: challenge.gdProfileId,
-        createdAt: new Date().toISOString()
-      };
-      users.push(user);
-      writeJsonArray(USERS_FILE, users);
+    if (findUserByContact(users, challenge.contactMethod, decryptPrivateValue(challenge.encryptedContact)) ||
+        users.some(item => item.gdUsername.toLocaleLowerCase() === challenge.gdUsername.toLocaleLowerCase())) {
+      writeChallenges(challenges.filter(item => item.id !== challengeId));
+      throw new HttpError(409, "Ya existe una cuenta con ese usuario, correo o teléfono.");
     }
-    if (!user) throw new HttpError(404, "No encontramos una cuenta para esos datos. Crea una cuenta primero.");
+    const user = {
+      id: crypto.randomUUID(),
+      contactMethod: challenge.contactMethod,
+      encryptedContact: challenge.encryptedContact,
+      gdUsername: challenge.gdUsername,
+      passwordHash: challenge.passwordHash,
+      createdAt: new Date().toISOString()
+    };
+    users.push(user);
+    writeJsonArray(USERS_FILE, users);
 
     writeChallenges(challenges.filter(item => item.id !== challengeId));
     response.set("Set-Cookie", createSessionCookie(user.id));

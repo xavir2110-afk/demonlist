@@ -1,4 +1,7 @@
-const RANKING_API = "/api";
+const RANKING_API = window.location.hostname === "127.0.0.1" ||
+  window.location.hostname === "localhost"
+  ? "/api"
+  : "http://127.0.0.1:3000/api";
 const RANKING_LIMIT = 150;
 let adminToken = "";
 
@@ -11,7 +14,11 @@ const rankingElements = {
   authMode: document.getElementById("auth-mode"),
   authRegisterFields: document.getElementById("auth-register-fields"),
   authGdUsername: document.getElementById("auth-gd-username"),
+  authMethod: document.getElementById("auth-method"),
+  authContact: document.getElementById("auth-contact"),
+  authContactLabel: document.getElementById("auth-contact-label"),
   authPassword: document.getElementById("auth-password"),
+  authVerifyForm: document.getElementById("auth-verify-form"),
   authSession: document.getElementById("auth-session"),
   authSessionProfile: document.getElementById("auth-session-profile"),
   authStatus: document.getElementById("auth-status"),
@@ -27,13 +34,18 @@ const rankingElements = {
   adminLogout: document.getElementById("admin-logout")
 };
 
+let activeChallengeId = "";
+
 function showRankingMessage(element, message, state = "") {
   element.textContent = message;
   element.dataset.state = state;
 }
 
 async function requestApi(path, options = {}) {
-  const response = await fetch(`${RANKING_API}${path}`, options);
+  const response = await fetch(`${RANKING_API}${path}`, {
+    ...options,
+    credentials: "include"
+  });
   const result = await readApiResponse(response);
   if (!response.ok) throw new Error(result.error || `El servidor respondió ${response.status}.`);
   return result;
@@ -57,13 +69,23 @@ function getUploadErrorMessage(error) {
 
 function updateAuthFields() {
   const isRegistration = rankingElements.authMode.value === "register";
+  const isEmail = rankingElements.authMethod.value === "email";
   rankingElements.authRegisterFields.hidden = !isRegistration;
-  rankingElements.authGdUsername.required = isRegistration;
+  rankingElements.authGdUsername.required = true;
+  rankingElements.authMethod.required = isRegistration;
+  rankingElements.authContact.required = isRegistration;
+  rankingElements.authContact.type = isEmail ? "email" : "tel";
+  rankingElements.authContact.autocomplete = isEmail ? "email" : "tel";
+  rankingElements.authContact.inputMode = isEmail ? "email" : "tel";
+  rankingElements.authContact.placeholder = isEmail ? "nombre@ejemplo.com" : "+34123456789";
+  rankingElements.authContactLabel.textContent = isEmail ? "Correo electrónico" : "Teléfono con código internacional";
   rankingElements.authPassword.autocomplete = isRegistration ? "new-password" : "current-password";
+  document.getElementById("auth-request-submit").textContent = isRegistration ? "ENVIAR CÓDIGO" : "INICIAR SESIÓN";
 }
 
 function showAuthenticatedProfile(profile) {
   rankingElements.authStartForm.hidden = true;
+  rankingElements.authVerifyForm.hidden = true;
   rankingElements.authSession.hidden = false;
   rankingElements.proofForm.hidden = false;
   rankingElements.authSessionProfile.textContent = `Sesión iniciada como ${profile.gdUsername}`;
@@ -71,10 +93,13 @@ function showAuthenticatedProfile(profile) {
 }
 
 function showLoggedOut() {
+  activeChallengeId = "";
   rankingElements.authStartForm.hidden = false;
+  rankingElements.authVerifyForm.hidden = true;
   rankingElements.authSession.hidden = true;
   rankingElements.proofForm.hidden = true;
   rankingElements.authStartForm.reset();
+  rankingElements.authVerifyForm.reset();
   updateAuthFields();
   showRankingMessage(rankingElements.authStatus, "Inicia sesión para enviar una prueba.");
 }
@@ -94,25 +119,63 @@ async function submitPasswordAuth(event) {
   if (!rankingElements.authStartForm.reportValidity()) return;
 
   const formData = new FormData(rankingElements.authStartForm);
+  const mode = formData.get("mode");
   const payload = {
-    mode: formData.get("mode"),
     gdUsername: formData.get("gdUsername"),
     password: formData.get("password")
   };
+  if (mode === "register") {
+    payload.mode = mode;
+    payload.method = formData.get("method");
+    payload.contact = formData.get("contact");
+  }
 
   const button = document.getElementById("auth-request-submit");
   button.disabled = true;
-  showRankingMessage(rankingElements.authStatus, payload.mode === "register" ? "Creando cuenta…" : "Iniciando sesión…");
+  showRankingMessage(rankingElements.authStatus, mode === "register" ? "Enviando código de verificación…" : "Iniciando sesión…");
   try {
-    const result = await requestApi(payload.mode === "register" ? "/auth/register" : "/auth/login", {
+    const result = await requestApi(mode === "register" ? "/auth/challenge" : "/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
     });
-    showAuthenticatedProfile(result.profile);
-    rankingElements.authStartForm.reset();
+    if (mode === "register") {
+      activeChallengeId = result.challengeId;
+      rankingElements.authStartForm.hidden = true;
+      rankingElements.authVerifyForm.hidden = false;
+      rankingElements.authStartForm.reset();
+      const message = result.developmentCode
+        ? `${result.message} Código local: ${result.developmentCode}.`
+        : result.message;
+      showRankingMessage(rankingElements.authStatus, message, "success");
+    } else {
+      showAuthenticatedProfile(result.profile);
+      rankingElements.authStartForm.reset();
+    }
   } catch (error) {
-    showRankingMessage(rankingElements.authStatus, `${payload.mode === "register" ? "No se pudo crear la cuenta" : "No se pudo iniciar sesión"}: ${error.message}`, "error");
+    showRankingMessage(rankingElements.authStatus, `${mode === "register" ? "No se pudo enviar el código" : "No se pudo iniciar sesión"}: ${error.message}`, "error");
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function verifyRegistrationCode(event) {
+  event.preventDefault();
+  if (!activeChallengeId || !rankingElements.authVerifyForm.reportValidity()) return;
+  const code = new FormData(rankingElements.authVerifyForm).get("code");
+  const button = document.getElementById("auth-verify-submit");
+  button.disabled = true;
+  showRankingMessage(rankingElements.authStatus, "Verificando el código…");
+  try {
+    const result = await requestApi("/auth/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ challengeId: activeChallengeId, code })
+    });
+    activeChallengeId = "";
+    showAuthenticatedProfile(result.profile);
+  } catch (error) {
+    showRankingMessage(rankingElements.authStatus, `No se pudo verificar el código: ${error.message}`, "error");
   } finally {
     button.disabled = false;
   }
@@ -120,7 +183,10 @@ async function submitPasswordAuth(event) {
 
 async function logoutPlayer() {
   try {
-    const response = await fetch(`${RANKING_API}/auth/logout`, { method: "POST" });
+    const response = await fetch(`${RANKING_API}/auth/logout`, {
+      method: "POST",
+      credentials: "include"
+    });
     if (!response.ok) throw new Error(`El servidor respondió ${response.status}.`);
     showLoggedOut();
   } catch (error) {
@@ -253,7 +319,11 @@ async function submitProof(event) {
   showRankingMessage(rankingElements.proofStatus, "Subiendo video para revisión…");
 
   try {
-    const response = await fetch(`${RANKING_API}/submissions`, { method: "POST", body: formData });
+    const response = await fetch(`${RANKING_API}/submissions`, {
+      method: "POST",
+      body: formData,
+      credentials: "include"
+    });
     const result = await readApiResponse(response);
     if (!response.ok) throw new Error(result.error || `El servidor respondió ${response.status}.`);
     rankingElements.proofForm.reset();
@@ -371,7 +441,10 @@ function logoutAdmin() {
 setupProofLevelOptions();
 updateAuthFields();
 rankingElements.authMode.addEventListener("change", updateAuthFields);
+rankingElements.authMethod.addEventListener("change", updateAuthFields);
 rankingElements.authStartForm.addEventListener("submit", submitPasswordAuth);
+rankingElements.authVerifyForm.addEventListener("submit", verifyRegistrationCode);
+document.getElementById("auth-cancel").addEventListener("click", showLoggedOut);
 document.getElementById("auth-logout").addEventListener("click", logoutPlayer);
 rankingElements.proofForm.addEventListener("submit", submitProof);
 document.getElementById("admin-toggle").addEventListener("click", () => {
