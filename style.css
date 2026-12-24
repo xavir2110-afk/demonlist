@@ -3328,54 +3328,78 @@ body.doomsday-open { overflow: hidden; }
 .doomsday-close:hover { background: rgba(107, 39, 38, 0.9); }
 .doomsday-sky { position: relative; height: min(72vh, 620px); min-height: 380px; overflow: hidden; background: radial-gradient(ellipse at 50% 56%, rgba(52, 48, 62, 0.5), transparent 44%), linear-gradient(180deg, #080d1a, #11101a 72%, #07090e); }
 .doomsday-sky::before { position: absolute; inset: 0; background-image: radial-gradient(circle, rgba(255, 231, 198, 0.8) 1px, transparent 1.6px), radial-gradient(circle, rgba(123, 194, 255, 0.55) 1px, transparent 1.6px); background-position: 0 0, 23px 34px; background-size: 97px 83px, 137px 121px; content: ""; opacity: 0.32; }
-.doomsday-world { position: absolute; top: 50%; width: clamp(130px, 24vw, 220px); aspect-ratio: 1; border: 2px solid rgba(255, 224, 187, 0.42); border-radius: 50%; transform: translateY(-50%); }
+.doomsday-world { position: absolute; top: 50%; width: clamp(145px, 25vw, 235px); aspect-ratio: 1; border: 2px solid rgba(255, 224, 187, 0.42); border-radius: 50%; transform: translateY(-50%); }
 .doomsday-world-left { left: 14%; background: radial-gradient(circle at 35% 30%, #ffbd81, #b64b3c 43%, #401c35 74%); box-shadow: 0 0 35px rgba(255, 103, 70, 0.45), inset -18px -20px 35px rgba(9, 8, 24, 0.65); }
 .doomsday-world-right { right: 14%; background: radial-gradient(circle at 35% 28%, #a9efff, #4776be 43%, #24234f 74%); box-shadow: 0 0 35px rgba(91, 174, 255, 0.45), inset -18px -20px 35px rgba(9, 8, 24, 0.65); }
 .doomsday-world::before { position: absolute; top: 24%; left: 20%; width: 19%; height: 12%; border-radius: 50%; background: rgba(8, 9, 20, 0.26); box-shadow: 62px 38px 0 -7px rgba(8, 9, 20, 0.22), 24px 89px 0 -3px rgba(8, 9, 20, 0.2); content: ""; }
 .doomsday-world::after { position: absolute; inset: 0; border-radius: inherit; background: repeating-linear-gradient(165deg, transparent 0 27px, rgba(255, 255, 255, 0.08) 28px 30px, transparent 31px 48px); content: ""; }
-.doomsday-overlay.is-playing .doomsday-world-left { animation: doomsday-world-left 4.1s ease-in forwards; }
-.doomsday-overlay.is-playing .doomsday-world-right { animation: doomsday-world-right 4.1s ease-in forwards; }
+.doomsday-overlay.is-playing .doomsday-world-left { animation: doomsday-world-left 72s ease-in forwards; }
+.doomsday-overlay.is-playing .doomsday-world-right { animation: doomsday-world-right 72s ease-in forwards; }
 .doomsday-missile { position: absolute; top: 37%; left: 22%; width: 92px; height: 5px; border-radius: 50%; background: linear-gradient(90deg, transparent, #ff644b 45%, #fff4d1); box-shadow: 0 0 13px #ff654b; opacity: 0; }
 .doomsday-missile-right { top: 60%; right: 22%; left: auto; background: linear-gradient(90deg, #e1faff, #65bfff 55%, transparent); box-shadow: 0 0 13px #65bfff; }
-.doomsday-overlay.is-playing .doomsday-missile-left { animation: doomsday-missile-left 2.8s 0.45s ease-in forwards; }
-.doomsday-overlay.is-playing .doomsday-missile-right { animation: doomsday-missile-right 2.8s 0.8s ease-in forwards; }
+.doomsday-overlay.is-playing .doomsday-missile-left { animation: doomsday-missile-left 42s 20s ease-in forwards; }
+.doomsday-overlay.is-playing .doomsday-missile-right { animation: doomsday-missile-right 34s 29s ease-in forwards; }
 .doomsday-impact { position: absolute; top: 50%; left: 50%; width: 36px; aspect-ratio: 1; border-radius: 50%; background: #fff5d0; box-shadow: 0 0 30px 14px rgba(255, 189, 105, 0.84); opacity: 0; transform: translate(-50%, -50%) scale(0.1); }
-.doomsday-overlay.is-playing .doomsday-impact { animation: doomsday-impact 1.1s 2.9s ease-out forwards; }
-.doomsday-battle-world { position: absolute; top: 50%; left: 50%; width: clamp(145px, 29vw, 260px); aspect-ratio: 1; border: 2px solid rgba(255, 225, 175, 0.7); background: radial-gradient(circle at 35% 30%, #ffd28b, #b45745 40%, #394c74 72%, #15172d); box-shadow: 0 0 42px rgba(255, 159, 93, 0.52), inset -20px -24px 35px rgba(5, 8, 20, 0.6); clip-path: polygon(18% 0, 46% 8%, 62% 2%, 86% 16%, 100% 42%, 89% 64%, 95% 83%, 68% 96%, 42% 88%, 17% 100%, 3% 72%, 10% 47%, 0 25%); opacity: 0; transform: translate(-50%, -50%) scale(0.12) rotate(-30deg); }
-.doomsday-overlay.is-playing .doomsday-battle-world { animation: doomsday-world-form 2.6s 3.25s cubic-bezier(0.16, 0.8, 0.3, 1) forwards; }
+.doomsday-overlay.is-playing .doomsday-impact { animation: doomsday-impact 3s 61s ease-out forwards; }
+.doomsday-explosion { position: absolute; z-index: 2; top: 50%; left: 50%; width: 40px; aspect-ratio: 1; transform: translate(-50%, -50%); }
+.doomsday-explosion span { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, #fffce5 0 8%, #fff4ae 18%, #ff9a4f 48%, rgba(238, 66, 49, 0.4) 72%, transparent); filter: blur(1px); opacity: 0; }
+.doomsday-explosion i { position: absolute; inset: -8px; border: 4px solid rgba(255, 227, 155, 0.88); border-radius: 50%; box-shadow: 0 0 24px rgba(255, 129, 66, 0.8); opacity: 0; transform: scale(0.1); }
+.doomsday-explosion i:last-child { border-color: rgba(139, 218, 255, 0.8); }
+.doomsday-overlay.is-playing .doomsday-explosion span { animation: doomsday-fireball 17s 60s ease-out forwards; }
+.doomsday-overlay.is-playing .doomsday-explosion i:first-of-type { animation: doomsday-shockwave 17s 60s ease-out forwards; }
+.doomsday-overlay.is-playing .doomsday-explosion i:last-child { animation: doomsday-shockwave 15s 63s ease-out forwards; }
+.doomsday-battle-world { position: absolute; z-index: 1; top: 50%; left: 50%; width: clamp(165px, 31vw, 285px); aspect-ratio: 1; overflow: hidden; border: 2px solid rgba(255, 225, 175, 0.72); border-radius: 50%; background: radial-gradient(ellipse at 32% 28%, rgba(255, 236, 190, 0.85), transparent 16%), radial-gradient(ellipse at 39% 45%, #b98c65 0 11%, transparent 12%), radial-gradient(ellipse at 67% 39%, #6f8372 0 15%, transparent 16%), radial-gradient(ellipse at 56% 68%, #aa725a 0 13%, transparent 14%), radial-gradient(circle at 35% 30%, #f5cc8d, #a85b4c 39%, #39577a 72%, #11172c); box-shadow: 0 0 42px rgba(255, 159, 93, 0.52), inset -28px -30px 48px rgba(5, 8, 20, 0.72); opacity: 0; transform: translate(-50%, -50%) scale(0.08) rotate(-18deg); }
+.doomsday-battle-world::before { position: absolute; inset: 2%; border-radius: inherit; background: linear-gradient(38deg, transparent 0 39%, rgba(255, 230, 171, 0.9) 39.4% 40%, transparent 40.4% 100%), linear-gradient(126deg, transparent 0 47%, rgba(144, 222, 255, 0.8) 47.4% 48%, transparent 48.4% 100%), linear-gradient(82deg, transparent 0 60%, rgba(255, 203, 140, 0.78) 60.4% 61%, transparent 61.4% 100%); content: ""; opacity: 0.75; }
+.doomsday-battle-world::after { position: absolute; inset: 0; border: 10px solid rgba(255, 194, 131, 0.26); border-radius: inherit; background: radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.22), transparent 36%), radial-gradient(circle at 76% 82%, rgba(2, 5, 18, 0.72), transparent 48%); content: ""; }
+.doomsday-overlay.is-playing .doomsday-battle-world { animation: doomsday-world-form 52s 77s cubic-bezier(0.16, 0.8, 0.3, 1) forwards; }
 .doomsday-fragments { position: absolute; top: 50%; left: 50%; width: clamp(220px, 46vw, 390px); aspect-ratio: 1; transform: translate(-50%, -50%); }
 .doomsday-fragments i { position: absolute; width: 24px; height: 29px; background: linear-gradient(145deg, #ffd594, #b9574c 70%); clip-path: polygon(20% 0, 100% 25%, 78% 100%, 0 71%); opacity: 0; }
 .doomsday-fragments i:nth-child(1) { top: 7%; left: 30%; }
 .doomsday-fragments i:nth-child(2) { top: 29%; right: 4%; background: linear-gradient(145deg, #a4e9ff, #526bb4 70%); }
 .doomsday-fragments i:nth-child(3) { right: 20%; bottom: 3%; }
 .doomsday-fragments i:nth-child(4) { bottom: 22%; left: 2%; background: linear-gradient(145deg, #a4e9ff, #526bb4 70%); }
-.doomsday-overlay.is-playing .doomsday-fragments i:nth-child(1) { animation: doomsday-fragment-one 2.5s 4s ease-out forwards; }
-.doomsday-overlay.is-playing .doomsday-fragments i:nth-child(2) { animation: doomsday-fragment-two 2.5s 4s ease-out forwards; }
-.doomsday-overlay.is-playing .doomsday-fragments i:nth-child(3) { animation: doomsday-fragment-three 2.5s 4s ease-out forwards; }
-.doomsday-overlay.is-playing .doomsday-fragments i:nth-child(4) { animation: doomsday-fragment-four 2.5s 4s ease-out forwards; }
-.doomsday-sky h2 { position: absolute; bottom: 8%; left: 50%; margin: 0; color: #fff0d6; font-size: clamp(2rem, 8vw, 5.2rem); font-weight: 900; letter-spacing: 0.38em; line-height: 1; opacity: 0; text-align: center; text-shadow: 0 0 28px #ff764e, 0 0 55px rgba(97, 180, 255, 0.62); transform: translateX(-50%) translateY(14px); white-space: nowrap; }
-.doomsday-overlay.is-playing .doomsday-sky h2 { animation: doomsday-title 1s 5.8s ease-out forwards; }
+.doomsday-overlay.is-playing .doomsday-fragments i:nth-child(1) { animation: doomsday-fragment-one 43s 79s ease-out forwards; }
+.doomsday-overlay.is-playing .doomsday-fragments i:nth-child(2) { animation: doomsday-fragment-two 43s 79s ease-out forwards; }
+.doomsday-overlay.is-playing .doomsday-fragments i:nth-child(3) { animation: doomsday-fragment-three 43s 79s ease-out forwards; }
+.doomsday-overlay.is-playing .doomsday-fragments i:nth-child(4) { animation: doomsday-fragment-four 43s 79s ease-out forwards; }
+.doomsday-guardian { position: absolute; z-index: 3; right: 18%; bottom: 15%; width: 110px; height: 225px; opacity: 0; transform: translateY(32px) scale(0.65); transform-origin: bottom center; filter: drop-shadow(0 0 14px rgba(170, 223, 255, 0.55)); }
+.doomsday-overlay.is-playing .doomsday-guardian { animation: doomsday-guardian-arrive 21s 108s ease-out forwards; }
+.doomsday-guardian-aura { position: absolute; bottom: -6px; left: -38px; width: 186px; height: 115px; border-radius: 50%; background: radial-gradient(ellipse, rgba(87, 181, 255, 0.45), transparent 68%); }
+.doomsday-guardian-helmet { position: absolute; z-index: 2; top: 0; left: 24px; width: 62px; height: 67px; border: 2px solid #fff9e9; border-radius: 46% 46% 34% 34%; background: linear-gradient(130deg, #fffef6, #aebdcb 62%, #64768b); box-shadow: inset -8px -5px 12px rgba(34, 54, 78, 0.45), 0 0 18px rgba(180, 231, 255, 0.5); }
+.doomsday-guardian-helmet i { position: absolute; top: 29px; left: 8px; width: 42px; height: 13px; border: 1px solid #a9eaff; border-radius: 10px; background: linear-gradient(90deg, #172b45, #9be8ff, #172b45); box-shadow: 0 0 12px #79d9ff; }
+.doomsday-guardian-torso { position: absolute; z-index: 2; top: 58px; left: 14px; width: 82px; height: 91px; border: 2px solid #fff7e6; background: linear-gradient(120deg, #f8f6ec, #c5d0d6 45%, #738698); clip-path: polygon(19% 0, 81% 0, 100% 25%, 82% 100%, 18% 100%, 0 25%); }
+.doomsday-guardian-torso i { position: absolute; top: 24px; left: 32px; width: 14px; height: 25px; border: 2px solid #c9f3ff; border-radius: 50%; background: #4ea8ce; box-shadow: 0 0 13px #61d3ff; }
+.doomsday-guardian-arm { position: absolute; z-index: 1; top: 68px; width: 26px; height: 77px; border: 2px solid #f8f5e9; border-radius: 12px; background: linear-gradient(90deg, #f7f5eb, #9baab8); }
+.doomsday-guardian-arm-left { left: 0; transform: rotate(12deg); }
+.doomsday-guardian-arm-right { right: 0; transform: rotate(-12deg); }
+.doomsday-guardian-leg { position: absolute; z-index: 1; top: 143px; width: 31px; height: 72px; border: 2px solid #f8f5e9; border-radius: 10px 10px 7px 7px; background: linear-gradient(90deg, #f7f5eb, #9baab8); }
+.doomsday-guardian-leg-left { left: 21px; transform: rotate(3deg); }
+.doomsday-guardian-leg-right { right: 20px; transform: rotate(-3deg); }
+.doomsday-sky h2 { position: absolute; z-index: 4; bottom: 7%; left: 50%; margin: 0; color: #fff0d6; font-size: clamp(2rem, 8vw, 5.2rem); font-weight: 900; letter-spacing: 0.38em; line-height: 1; opacity: 0; text-align: center; text-shadow: 0 0 28px #ff764e, 0 0 55px rgba(97, 180, 255, 0.62); transform: translateX(-50%) translateY(14px); white-space: nowrap; }
+.doomsday-overlay.is-playing .doomsday-sky h2 { animation: doomsday-title 22s 126s ease-out forwards; }
 
 @keyframes doomsday-world-left {
-  0%, 12% { transform: translateY(-50%) translateX(0) rotate(0); }
-  46% { transform: translateY(-50%) translateX(15vw) rotate(22deg); }
-  59% { opacity: 0.7; transform: translateY(-50%) translateX(23vw) scale(0.7) rotate(40deg); }
-  70%, 100% { opacity: 0; transform: translateY(-50%) translateX(25vw) scale(0.35) rotate(55deg); }
+  0%, 15% { transform: translateY(-50%) translateX(0) rotate(0); }
+  64% { transform: translateY(-50%) translateX(13vw) rotate(18deg); }
+  88% { opacity: 0.7; transform: translateY(-50%) translateX(23vw) scale(0.72) rotate(38deg); }
+  100% { opacity: 0; transform: translateY(-50%) translateX(25vw) scale(0.35) rotate(52deg); }
 }
 @keyframes doomsday-world-right {
-  0%, 12% { transform: translateY(-50%) translateX(0) rotate(0); }
-  46% { transform: translateY(-50%) translateX(-15vw) rotate(-22deg); }
-  59% { opacity: 0.7; transform: translateY(-50%) translateX(-23vw) scale(0.7) rotate(-40deg); }
-  70%, 100% { opacity: 0; transform: translateY(-50%) translateX(-25vw) scale(0.35) rotate(-55deg); }
+  0%, 15% { transform: translateY(-50%) translateX(0) rotate(0); }
+  64% { transform: translateY(-50%) translateX(-13vw) rotate(-18deg); }
+  88% { opacity: 0.7; transform: translateY(-50%) translateX(-23vw) scale(0.72) rotate(-38deg); }
+  100% { opacity: 0; transform: translateY(-50%) translateX(-25vw) scale(0.35) rotate(-52deg); }
 }
 @keyframes doomsday-missile-left {
   from { opacity: 0; left: 22%; top: 37%; transform: rotate(17deg); }
   12% { opacity: 1; }
+  78% { opacity: 1; }
   to { opacity: 0; left: 49%; top: 49%; transform: rotate(17deg); }
 }
 @keyframes doomsday-missile-right {
   from { opacity: 0; right: 22%; top: 60%; transform: rotate(197deg); }
   12% { opacity: 1; }
+  78% { opacity: 1; }
   to { opacity: 0; right: 49%; top: 50%; transform: rotate(197deg); }
 }
 @keyframes doomsday-impact {
@@ -3384,23 +3408,43 @@ body.doomsday-open { overflow: hidden; }
   100% { opacity: 0; transform: translate(-50%, -50%) scale(8); }
 }
 @keyframes doomsday-world-form {
-  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.12) rotate(-30deg); }
-  35% { opacity: 1; transform: translate(-50%, -50%) scale(0.82) rotate(12deg); }
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.08) rotate(-18deg); }
+  22% { opacity: 0.75; transform: translate(-50%, -50%) scale(0.38) rotate(13deg); }
+  72% { opacity: 1; transform: translate(-50%, -50%) scale(0.84) rotate(-7deg); }
   100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(0); }
 }
-@keyframes doomsday-fragment-one { to { opacity: 1; transform: translate(-10px, -28px) rotate(32deg); } }
-@keyframes doomsday-fragment-two { to { opacity: 1; transform: translate(26px, -8px) rotate(-22deg); } }
-@keyframes doomsday-fragment-three { to { opacity: 1; transform: translate(12px, 28px) rotate(42deg); } }
-@keyframes doomsday-fragment-four { to { opacity: 1; transform: translate(-25px, 14px) rotate(-35deg); } }
+@keyframes doomsday-fireball {
+  0%, 10% { opacity: 0; transform: scale(0.1); }
+  18% { opacity: 1; transform: scale(9); }
+  38% { opacity: 0.95; transform: scale(16); }
+  72% { opacity: 0.35; transform: scale(19); }
+  100% { opacity: 0; transform: scale(15); }
+}
+@keyframes doomsday-shockwave {
+  0%, 8% { opacity: 0; transform: scale(0.1); }
+  18% { opacity: 0.95; }
+  100% { opacity: 0; transform: scale(20); }
+}
+@keyframes doomsday-fragment-one { to { opacity: 1; transform: translate(-36px, -65px) rotate(32deg); } }
+@keyframes doomsday-fragment-two { to { opacity: 1; transform: translate(61px, -18px) rotate(-42deg); } }
+@keyframes doomsday-fragment-three { to { opacity: 1; transform: translate(38px, 56px) rotate(52deg); } }
+@keyframes doomsday-fragment-four { to { opacity: 1; transform: translate(-56px, 35px) rotate(-45deg); } }
+@keyframes doomsday-guardian-arrive {
+  0% { opacity: 0; transform: translateY(32px) scale(0.65); }
+  52% { opacity: 1; transform: translateY(-5px) scale(1.02); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
 @keyframes doomsday-title { to { opacity: 1; transform: translateX(-50%) translateY(0); } }
 
 @media (max-width: 600px) {
   .doomsday-overlay { padding: 9px; }
   .doomsday-sky { height: min(78vh, 540px); min-height: 320px; }
-  .doomsday-world-left { left: 4%; }
-  .doomsday-world-right { right: 4%; }
+  .doomsday-world { width: clamp(125px, 38vw, 190px); }
+  .doomsday-world-left { left: 2%; }
+  .doomsday-world-right { right: 2%; }
   .doomsday-missile { width: 62px; }
-  .doomsday-sky h2 { bottom: 10%; font-size: clamp(1.7rem, 7vw, 2.4rem); letter-spacing: 0.23em; }
+  .doomsday-guardian { right: 7%; bottom: 18%; transform: scale(0.76); transform-origin: bottom right; }
+  .doomsday-sky h2 { bottom: 8%; font-size: clamp(1.7rem, 7vw, 2.4rem); letter-spacing: 0.18em; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3409,5 +3453,6 @@ body.doomsday-open { overflow: hidden; }
   .doomsday-overlay.is-playing .doomsday-impact,
   .doomsday-overlay.is-playing .doomsday-battle-world,
   .doomsday-overlay.is-playing .doomsday-fragments i,
+  .doomsday-overlay.is-playing .doomsday-guardian,
   .doomsday-overlay.is-playing .doomsday-sky h2 { animation-duration: 0.01ms; animation-delay: 0ms; }
 }
