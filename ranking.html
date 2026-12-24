@@ -137,9 +137,10 @@
         </div>
         <p class="ranking-admin-note">Aprueba aquí los videos; después, el nivel y los puntos de su carta aparecen en el ranking público.</p>
         <form class="admin-login" id="admin-login">
-          <label for="admin-token">Token privado del servidor</label>
-          <p class="admin-login-hint">Usa el valor de ADMIN_TOKEN configurado en el archivo .env del servidor.</p>
-          <div><input id="admin-token" type="password" autocomplete="current-password" required><button class="ranking-action-button" type="submit">ENTRAR</button></div>
+          <label for="admin-email">Correo de administración</label>
+          <input id="admin-email" name="email" type="email" autocomplete="username" required>
+          <label for="admin-password">Contraseña de administración</label>
+          <div><input id="admin-password" name="password" type="password" autocomplete="current-password" required><button class="ranking-action-button" type="submit">ENTRAR</button></div>
         </form>
         <p class="admin-status" id="admin-status" role="status"></p>
         <div class="admin-pending-list" id="admin-pending-list"></div>

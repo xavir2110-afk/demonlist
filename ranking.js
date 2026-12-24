@@ -6,7 +6,7 @@ const RANKING_API = window.location.protocol === "file:"
       : `${window.location.protocol}//${window.location.hostname}:3000/api`
     : "/api";
 const RANKING_LIMIT = 150;
-let adminToken = "";
+let activeChallengeId = "";
 
 const rankingElements = {
   status: document.getElementById("ranking-status"),
@@ -31,13 +31,12 @@ const rankingElements = {
   proofSubmit: document.getElementById("proof-submit"),
   adminPanel: document.getElementById("admin-panel"),
   adminLogin: document.getElementById("admin-login"),
-  adminToken: document.getElementById("admin-token"),
+  adminEmail: document.getElementById("admin-email"),
+  adminPassword: document.getElementById("admin-password"),
   adminStatus: document.getElementById("admin-status"),
   adminList: document.getElementById("admin-pending-list"),
   adminLogout: document.getElementById("admin-logout")
 };
-
-let activeChallengeId = "";
 
 function showRankingMessage(element, message, state = "") {
   element.textContent = message;
@@ -365,7 +364,7 @@ async function createPendingSubmission(record) {
   let previewAvailable = false;
   try {
     const response = await fetch(`${RANKING_API}/admin/submissions/${encodeURIComponent(record.id)}/video`, {
-      headers: { Authorization: `Bearer ${adminToken}` }
+      credentials: "include"
     });
     if (!response.ok) throw new Error("No se pudo cargar el video.");
     video.src = URL.createObjectURL(await response.blob());
@@ -396,9 +395,7 @@ async function createPendingSubmission(record) {
 async function loadPendingSubmissions() {
   showRankingMessage(rankingElements.adminStatus, "Cargando pruebas pendientes…");
   try {
-    const records = await requestApi("/admin/submissions", {
-      headers: { Authorization: `Bearer ${adminToken}` }
-    });
+    const records = await requestApi("/admin/submissions");
     clearPendingCards();
     if (records.length === 0) {
       showRankingMessage(rankingElements.adminStatus, "No hay pruebas pendientes.");
@@ -425,7 +422,6 @@ async function reviewSubmission(id, action, button) {
     await requestApi(`/admin/submissions/${encodeURIComponent(id)}/review`, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${adminToken}`,
         "Content-Type": "application/json"
       },
       body: JSON.stringify({ action })
@@ -438,13 +434,30 @@ async function reviewSubmission(id, action, button) {
   }
 }
 
-function logoutAdmin() {
-  adminToken = "";
-  rankingElements.adminToken.value = "";
-  rankingElements.adminLogin.hidden = false;
-  rankingElements.adminLogout.hidden = true;
-  clearPendingCards();
-  showRankingMessage(rankingElements.adminStatus, "Sesión cerrada.");
+async function restoreAdminSession() {
+  try {
+    const result = await requestApi("/admin/me");
+    if (!result.authenticated) return;
+    rankingElements.adminLogin.hidden = true;
+    rankingElements.adminLogout.hidden = false;
+    await loadPendingSubmissions();
+  } catch (error) {
+    showRankingMessage(rankingElements.adminStatus, `No se pudo revisar la sesión de administración: ${error.message}`, "error");
+  }
+}
+
+async function logoutAdmin() {
+  try {
+    await requestApi("/admin/logout", { method: "POST" });
+    rankingElements.adminEmail.value = "";
+    rankingElements.adminPassword.value = "";
+    rankingElements.adminLogin.hidden = false;
+    rankingElements.adminLogout.hidden = true;
+    clearPendingCards();
+    showRankingMessage(rankingElements.adminStatus, "Sesión cerrada.");
+  } catch (error) {
+    showRankingMessage(rankingElements.adminStatus, `No se pudo cerrar sesión: ${error.message}`, "error");
+  }
 }
 
 setupProofLevelOptions();
@@ -461,17 +474,31 @@ document.getElementById("admin-toggle").addEventListener("click", () => {
 });
 rankingElements.adminLogin.addEventListener("submit", async event => {
   event.preventDefault();
-  adminToken = rankingElements.adminToken.value.trim();
-  if (!adminToken) return;
-  await loadPendingSubmissions();
-  if (rankingElements.adminStatus.dataset.state === "error") {
-    adminToken = "";
-    return;
+  if (!rankingElements.adminLogin.reportValidity()) return;
+  const formData = new FormData(rankingElements.adminLogin);
+  const button = rankingElements.adminLogin.querySelector("button[type='submit']");
+  button.disabled = true;
+  showRankingMessage(rankingElements.adminStatus, "Iniciando sesión de administración…");
+  try {
+    await requestApi("/admin/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: formData.get("email"),
+        password: formData.get("password")
+      })
+    });
+    rankingElements.adminPassword.value = "";
+    rankingElements.adminLogin.hidden = true;
+    rankingElements.adminLogout.hidden = false;
+    await loadPendingSubmissions();
+  } catch (error) {
+    showRankingMessage(rankingElements.adminStatus, `No se pudo iniciar sesión: ${error.message}`, "error");
+  } finally {
+    button.disabled = false;
   }
-  rankingElements.adminToken.value = "";
-  rankingElements.adminLogin.hidden = true;
-  rankingElements.adminLogout.hidden = false;
 });
 rankingElements.adminLogout.addEventListener("click", logoutAdmin);
 loadAuthState();
 loadLeaderboard();
+restoreAdminSession();

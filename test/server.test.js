@@ -5,11 +5,13 @@ const path = require("node:path");
 const { after, before, test } = require("node:test");
 
 const dataDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "demon-list-test-"));
-const adminToken = "test-admin-token-with-at-least-32-characters";
+const adminEmail = "admin@example.com";
+const adminPassword = "test-admin-password-secure";
 const authSecret = "test-auth-secret-with-at-least-32-characters";
 const nativeFetch = global.fetch;
 let lastVerificationCode = "";
-process.env.ADMIN_TOKEN = adminToken;
+process.env.ADMIN_EMAIL = adminEmail;
+process.env.ADMIN_PASSWORD = adminPassword;
 process.env.AUTH_SECRET = authSecret;
 process.env.DATA_DIR = dataDirectory;
 process.env.RESEND_API_KEY = "test-resend-key";
@@ -60,7 +62,7 @@ function createSubmission(playerName, levelRank, attempts = 4, gdProfileId = "12
   return form;
 }
 
-async function registerPlayer(contact, gdUsername, _gdProfileId, method = "email") {
+async function registerPlayer(contact, gdUsername, method = "email") {
   const challengeResponse = await fetch(`${baseUrl}/api/auth/challenge`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -103,7 +105,7 @@ test("keeps submissions private until approved and removes rejected proofs", asy
   assert.equal(unauthorizedSubmission.status, 401);
   assert.deepEqual(fs.readdirSync(path.join(dataDirectory, "videos")), []);
 
-  const playerCookie = await registerPlayer("player@example.com", "Player One", "123456");
+  const playerCookie = await registerPlayer("player@example.com", "Player One");
   const privateUsersFile = fs.readFileSync(path.join(dataDirectory, "users.json"), "utf8");
   assert.doesNotMatch(privateUsersFile, /player@example\.com/);
 
@@ -152,7 +154,22 @@ test("keeps submissions private until approved and removes rejected proofs", asy
   );
   assert.equal(pendingPrivateVideo.status, 401);
 
-  const adminHeaders = { Authorization: `Bearer ${adminToken}` };
+  const rejectedAdminLogin = await fetch(`${baseUrl}/api/admin/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: adminEmail, password: "incorrect-password" })
+  });
+  assert.equal(rejectedAdminLogin.status, 401);
+  const adminLogin = await fetch(`${baseUrl}/api/admin/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: adminEmail.toUpperCase(), password: adminPassword })
+  });
+  assert.equal(adminLogin.status, 200);
+  const adminCookie = adminLogin.headers.get("set-cookie").split(";")[0];
+  const adminHeaders = { Cookie: adminCookie };
+  const adminSession = await fetch(`${baseUrl}/api/admin/me`, { headers: adminHeaders });
+  assert.deepEqual(await adminSession.json(), { authenticated: true });
   const pendingResponse = await fetch(`${baseUrl}/api/admin/submissions`, { headers: adminHeaders });
   assert.equal(pendingResponse.status, 200);
   const pending = await pendingResponse.json();
@@ -188,7 +205,7 @@ test("keeps submissions private until approved and removes rejected proofs", asy
   assert.equal(publicVideo.status, 200);
   assert.deepEqual(Buffer.from(await publicVideo.arrayBuffer()), mp4Fixture);
 
-  const secondPlayerCookie = await registerPlayer("+34123456789", "Player Two", "654321", "phone");
+  const secondPlayerCookie = await registerPlayer("+34123456789", "Player Two", "phone");
   const rejectUpload = await fetch(`${baseUrl}/api/submissions`, {
     method: "POST",
     headers: { Cookie: secondPlayerCookie },
@@ -210,6 +227,15 @@ test("keeps submissions private until approved and removes rejected proofs", asy
   assert.equal((await afterReject.json()).length, 1);
   const rejectedVideo = await fetch(`${baseUrl}/api/proofs/${secondSubmission.id}`);
   assert.equal(rejectedVideo.status, 404);
+
+  const adminLogout = await fetch(`${baseUrl}/api/admin/logout`, {
+    method: "POST",
+    headers: adminHeaders
+  });
+  assert.equal(adminLogout.status, 204);
+  assert.match(adminLogout.headers.get("set-cookie"), /Max-Age=0/);
+  const loggedOutAdmin = await fetch(`${baseUrl}/api/admin/submissions`);
+  assert.equal(loggedOutAdmin.status, 401);
 });
 
 function pendingDirectoryRecord(id) {

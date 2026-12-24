@@ -14,7 +14,8 @@ const VIDEO_DIR = path.join(DATA_DIR, "videos");
 const DATABASE_FILE = path.join(DATA_DIR, "submissions.json");
 const USERS_FILE = path.join(DATA_DIR, "users.json");
 const CHALLENGES_FILE = path.join(DATA_DIR, "auth-challenges.json");
-const ADMIN_TOKEN = process.env.ADMIN_TOKEN || "";
+const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "";
 const AUTH_SECRET = process.env.AUTH_SECRET || "";
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || "127.0.0.1";
@@ -52,8 +53,11 @@ if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
 if (!Number.isInteger(MAX_VIDEO_MB) || MAX_VIDEO_MB < 1 || MAX_VIDEO_MB > 500) {
   throw new Error("MAX_VIDEO_MB debe estar entre 1 y 500.");
 }
-if (ADMIN_TOKEN.length < 32) {
-  throw new Error("Configura ADMIN_TOKEN con al menos 32 caracteres aleatorios.");
+if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ADMIN_EMAIL)) {
+  throw new Error("Configura ADMIN_EMAIL con un correo válido.");
+}
+if (ADMIN_PASSWORD.length < 12 || ADMIN_PASSWORD.length > 128) {
+  throw new Error("Configura ADMIN_PASSWORD con entre 12 y 128 caracteres.");
 }
 if (AUTH_SECRET.length < 32) {
   throw new Error("Configura AUTH_SECRET con al menos 32 caracteres aleatorios.");
@@ -88,6 +92,14 @@ function writeJsonArray(file, records) {
   const temporaryFile = `${file}.${crypto.randomUUID()}.tmp`;
   fs.writeFileSync(temporaryFile, JSON.stringify(records, null, 2), { mode: 0o600 });
   fs.renameSync(temporaryFile, file);
+}
+
+function readChallenges() {
+  return readJsonArray(CHALLENGES_FILE, "El archivo de códigos de acceso");
+}
+
+function writeChallenges(challenges) {
+  writeJsonArray(CHALLENGES_FILE, challenges);
 }
 
 function encryptPrivateValue(value) {
@@ -128,41 +140,20 @@ function verifyPassword(password, encodedHash) {
     crypto.timingSafeEqual(suppliedHash, expectedHash);
 }
 
-function readChallenges() {
-  return readJsonArray(CHALLENGES_FILE, "El archivo de códigos de acceso");
-}
-
-function writeChallenges(challenges) {
-  writeJsonArray(CHALLENGES_FILE, challenges);
-}
-
 function signSessionPayload(payload) {
   return crypto.createHmac("sha256", AUTH_SECRET).update(payload).digest("base64url");
 }
 
-function createSessionCookie(userId) {
-  const expiresAt = Date.now() + 7 * 24 * 60 * 60 * 1000;
-  const payload = Buffer.from(JSON.stringify({ userId, expiresAt })).toString("base64url");
-  const signature = signSessionPayload(payload);
-  const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
-  return `demon_session=${payload}.${signature}; HttpOnly; SameSite=Lax; Path=/; Max-Age=604800${secure}`;
-}
-
-function clearSessionCookie() {
-  const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
-  return `demon_session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secure}`;
-}
-
-function authenticatedUser(request) {
+function signedCookiePayload(request, cookieName) {
   const cookie = (request.get("cookie") || "")
     .split(";")
     .map(value => value.trim())
-    .find(value => value.startsWith("demon_session="));
+    .find(value => value.startsWith(`${cookieName}=`));
   if (!cookie) return null;
 
   let token;
   try {
-    token = decodeURIComponent(cookie.slice("demon_session=".length));
+    token = decodeURIComponent(cookie.slice(cookieName.length + 1));
   } catch {
     return null;
   }
@@ -174,14 +165,49 @@ function authenticatedUser(request) {
   if (suppliedSignature.length !== expectedSignature.length ||
       !crypto.timingSafeEqual(suppliedSignature, expectedSignature)) return null;
 
-  let session;
   try {
-    session = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+    return JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
   } catch {
     return null;
   }
+}
+
+function createSessionCookie(userId) {
+  const expiresAt = Date.now() + 7 * 24 * 60 * 60 * 1000;
+  const payload = Buffer.from(JSON.stringify({ userId, expiresAt })).toString("base64url");
+  const signature = signSessionPayload(payload);
+  const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+  return `demon_session=${payload}.${signature}; HttpOnly; SameSite=Lax; Path=/; Max-Age=604800${secure}`;
+}
+
+function createAdminSessionCookie() {
+  const expiresAt = Date.now() + 8 * 60 * 60 * 1000;
+  const payload = Buffer.from(JSON.stringify({ role: "admin", expiresAt })).toString("base64url");
+  const signature = signSessionPayload(payload);
+  const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+  return `demon_admin_session=${payload}.${signature}; HttpOnly; SameSite=Lax; Path=/; Max-Age=28800${secure}`;
+}
+
+function clearSessionCookie() {
+  const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+  return `demon_session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secure}`;
+}
+
+function clearAdminSessionCookie() {
+  const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+  return `demon_admin_session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secure}`;
+}
+
+function authenticatedUser(request) {
+  const session = signedCookiePayload(request, "demon_session");
+  if (!session) return null;
   if (typeof session.userId !== "string" || session.expiresAt <= Date.now()) return null;
   return readUsers().find(user => user.id === session.userId) || null;
+}
+
+function authenticatedAdmin(request) {
+  const session = signedCookiePayload(request, "demon_admin_session");
+  return session?.role === "admin" && session.expiresAt > Date.now();
 }
 
 function authOnly(request, response, next) {
@@ -292,8 +318,15 @@ function challengeCodeHash(challengeId, code) {
   return crypto.createHmac("sha256", AUTH_SECRET).update(`${challengeId}.${code}`).digest();
 }
 
-function authChallengeLimiterMessage(_request, response) {
+function authLimiterMessage(_request, response) {
   response.status(429).json({ error: "Demasiados intentos de acceso. Espera un rato antes de volver a intentarlo." });
+}
+
+function safeStringEqual(supplied, expected) {
+  const suppliedBuffer = Buffer.from(supplied);
+  const expectedBuffer = Buffer.from(expected);
+  return suppliedBuffer.length === expectedBuffer.length &&
+    crypto.timingSafeEqual(suppliedBuffer, expectedBuffer);
 }
 
 function proofPathFor(record) {
@@ -363,14 +396,9 @@ function validateSubmission(body, file, user) {
 }
 
 function adminOnly(request, response, next) {
-  const authorization = request.get("authorization") || "";
-  const match = /^Bearer (.+)$/i.exec(authorization);
-  const supplied = match?.[1] || "";
-  const expectedBuffer = Buffer.from(ADMIN_TOKEN);
-  const suppliedBuffer = Buffer.from(supplied);
-  const authorized = suppliedBuffer.length === expectedBuffer.length &&
-    crypto.timingSafeEqual(suppliedBuffer, expectedBuffer);
-  if (!authorized) return response.status(401).json({ error: "Token de administrador inválido." });
+  if (!authenticatedAdmin(request)) {
+    return response.status(401).json({ error: "Inicia sesión con la cuenta de administrador." });
+  }
   next();
 }
 
@@ -443,14 +471,21 @@ const authChallengeLimiter = rateLimit({
   limit: 3,
   standardHeaders: "draft-7",
   legacyHeaders: false,
-  handler: authChallengeLimiterMessage
+  handler: authLimiterMessage
 });
 const authVerifyLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
   standardHeaders: "draft-7",
   legacyHeaders: false,
-  handler: authChallengeLimiterMessage
+  handler: authLimiterMessage
+});
+const adminAuthLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  handler: authLimiterMessage
 });
 const adminLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -614,6 +649,28 @@ app.post("/api/auth/verify", authVerifyLimiter, (request, response, next) => {
 
 app.post("/api/auth/logout", (_request, response) => {
   response.set("Set-Cookie", clearSessionCookie()).status(204).end();
+});
+
+app.get("/api/admin/me", (request, response) => {
+  response.set("Cache-Control", "no-store").json({ authenticated: authenticatedAdmin(request) });
+});
+
+app.post("/api/admin/login", adminAuthLimiter, (request, response) => {
+  const email = typeof request.body?.email === "string" ? request.body.email.trim().toLowerCase() : "";
+  const password = typeof request.body?.password === "string" ? request.body.password : "";
+  const emailMatches = safeStringEqual(email, ADMIN_EMAIL);
+  const passwordMatches = safeStringEqual(password, ADMIN_PASSWORD);
+  response.set("Cache-Control", "no-store");
+  if (!emailMatches || !passwordMatches) {
+    return response.status(401).json({ error: "Correo o contraseña de administrador incorrectos." });
+  }
+  response.set("Set-Cookie", createAdminSessionCookie())
+    .set("Cache-Control", "no-store")
+    .json({ authenticated: true });
+});
+
+app.post("/api/admin/logout", (_request, response) => {
+  response.set("Set-Cookie", clearAdminSessionCookie()).status(204).end();
 });
 
 app.get("/api/rankings", (_request, response, next) => {

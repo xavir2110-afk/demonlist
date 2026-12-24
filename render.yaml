@@ -15,13 +15,15 @@ services:
         value: "true"
       - key: DATA_DIR
         value: /tmp/demon-list-data
-      - key: ALLOW_DEV_AUTH
-        value: "false"
-      - key: AUTH_SECRET
-        generateValue: true
-      - key: ADMIN_TOKEN
-        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
       - key: RESEND_API_KEY
         sync: false
       - key: EMAIL_FROM
         sync: false
+      - key: ALLOW_DEV_AUTH
+        value: "false"
+      - key: AUTH_SECRET
+        generateValue: true
