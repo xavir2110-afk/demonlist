@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#09080c">
+  <link rel="icon" type="image/svg+xml" href="images/xavier-gd-icon.svg">
+  <title>Nuevo reto - Personal Demon List</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="chain-page">
+  <header class="challenge-header">
+    <a href="retos.html" class="challenge-brand">DEMON<span>ZONE</span></a>
+    <nav aria-label="Navegación">
+      <a href="retos.html">Retos</a>
+      <a href="index.html">Lista</a>
+      <a href="ranking.html">Ranking</a>
+    </nav>
+  </header>
+
+  <main class="chain-container">
+    <section class="chain-prelaunch" id="chain-prelaunch">
+      <div>
+        <span class="challenge-kicker">EVENTO 03 · SPOILER</span>
+        <h1>EL FINAL SERÁ <strong>EL INICIO</strong></h1>
+        <p>Un nivel completado te dejará una pista para encontrar el siguiente. ¿Ya viste cuál es?</p>
+        <span class="chain-prelaunch-date">REVELACIÓN · 1 ENERO 2027 · 00:01 · UTC−6</span>
+        <strong class="chain-prelaunch-countdown" data-chain-countdown>Calculando cuenta regresiva...</strong>
+        <a href="retos.html">VOLVER AL PORTAL DE RETOS</a>
+      </div>
+      <div class="chain-prelaunch-art" aria-hidden="true"><span></span><i></i></div>
+    </section>
+
+    <div id="chain-live-content" hidden>
+    <section class="chain-hero">
+      <div class="chain-hero-copy">
+        <span class="challenge-kicker">EVENTO 03 · PROTOCOLO DE ENLACE</span>
+        <h1>LA CADENA <span>DE DEMONS</span></h1>
+        <p>Un demon termina. Otro empieza con esa letra. Tú juegas el nivel; la cadena dicta el siguiente paso.</p>
+        <div class="chain-release">
+          <span class="chain-release-label">APERTURA · 1 ENERO 2027 · 00:01 · UTC−6</span>
+          <strong data-chain-countdown>Calculando cuenta regresiva...</strong>
+          <span id="chain-release-status" role="status">La cadena todavía no se ha abierto.</span>
+        </div>
+      </div>
+      <button class="chain-seal" id="chain-secret-trigger" type="button" aria-label="Sello metálico">
+        <span></span><i></i>
+      </button>
+      <p class="chain-secret" id="chain-secret" hidden>Una señal sobrevivió al fin del mundo: Doomsday.</p>
+    </section>
+
+    <section class="chain-clue" aria-labelledby="chain-clue-title">
+      <span class="challenge-kicker">PISTA DEL SIGUIENTE RETO</span>
+      <h2 id="chain-clue-title">La última letra abre la siguiente puerta.</h2>
+      <p>BuTiTi II <b>→ I</b>nvisible Deadlocked <b>→ D</b>ear Nostalgists <b>→ S</b>idestep <b>→ P</b>revious...</p>
+    </section>
+
+    <section class="chain-rules" aria-labelledby="chain-rules-title">
+      <div class="chain-section-heading">
+        <div><span class="challenge-kicker">REGLAS DE LA CADENA</span><h2 id="chain-rules-title">Cada eslabón te manda al siguiente</h2></div>
+        <span class="chain-start-badge">START · BuTiTi II</span>
+      </div>
+      <ol class="chain-rule-list">
+        <li><span>01</span><div><strong>Arranca desde tu hardest</strong><small>El punto de partida de esta cadena es BuTiTi II.</small></div></li>
+        <li><span>02</span><div><strong>Sigue la última letra</strong><small>El siguiente demon empieza con la última letra del nombre anterior. No eliges la letra.</small></div></li>
+        <li><span>03</span><div><strong>Verifica la dificultad</strong><small>Comprueba en GDDL o AREDL que sea un demon y no pase más de 2 tiers de tu hardest actual.</small></div></li>
+        <li><span>04</span><div><strong>Un comodín por cadena</strong><small>Si no hay opción válida, puedes cambiar a la penúltima letra. Si no encuentras nivel con esa salida, termina la cadena.</small></div></li>
+        <li><span>05</span><div><strong>Gana puntos sin repetir</strong><small>Un eslabón nuevo vale 1 punto; un nuevo hardest vale 3. Un demon repetido vale 0 y no se puede farmear.</small></div></li>
+      </ol>
+      <p class="chain-manual-note">La página lleva tu progreso en este navegador. La verificación en GDDL/AREDL es manual; marca la confirmación al registrar cada nivel.</p>
+    </section>
+
+    <section class="chain-console" aria-labelledby="chain-console-title">
+      <div class="chain-section-heading">
+        <div><span class="challenge-kicker">REGISTRO LOCAL</span><h2 id="chain-console-title">Tu cadena</h2></div>
+        <span class="chain-local-badge">SE GUARDA EN ESTE NAVEGADOR</span>
+      </div>
+
+      <div class="chain-stats" aria-live="polite">
+        <div><span>ESLABONES</span><strong id="chain-count">0</strong></div>
+        <div><span>PUNTOS</span><strong id="chain-score">0</strong></div>
+        <div><span>DEMON ACTUAL</span><strong id="chain-current">BuTiTi II</strong></div>
+        <div><span>SIGUIENTE LETRA</span><strong id="chain-required-letter">I</strong></div>
+      </div>
+
+      <ol class="chain-sequence" id="chain-sequence" aria-label="Demonios de la cadena"></ol>
+      <p class="chain-message" id="chain-message" role="status">La partida se desbloqueará en la cuenta regresiva.</p>
+
+      <fieldset class="chain-controls" id="chain-controls" disabled>
+        <form class="chain-entry-form" id="chain-entry-form">
+          <label for="chain-demon-name">Demon completado</label>
+          <input id="chain-demon-name" name="demonName" type="text" maxlength="80" placeholder="Escribe el nombre del nivel" required>
+          <label class="chain-check">
+            <input id="chain-new-hardest" name="newHardest" type="checkbox">
+            <span>Este demon es un nuevo hardest <b>· vale x3</b></span>
+          </label>
+          <label class="chain-check">
+            <input id="chain-verified" name="verified" type="checkbox" required>
+            <span>Confirmo que lo verifiqué en GDDL/AREDL y está dentro del límite de 2 tiers.</span>
+          </label>
+          <button class="chain-action" type="submit">REGISTRAR ESLABÓN COMPLETADO</button>
+        </form>
+
+        <div class="chain-joker">
+          <label class="chain-check">
+            <input id="chain-stuck-confirm" type="checkbox">
+            <span>Confirmo que no encontré un demon apto con la letra actual.</span>
+          </label>
+          <button class="chain-action chain-joker-button" id="chain-use-joker" type="button">USAR COMODÍN · PENÚLTIMA LETRA</button>
+        </div>
+        <button class="chain-end-button" id="chain-end" type="button">TERMINAR ESTA CADENA</button>
+      </fieldset>
+      <button class="chain-reset-button" id="chain-reset" type="button">REINICIAR PARTIDA</button>
+    </section>
+    </div>
+  </main>
+
+  <script src="cadena.js"></script>
+</body>
+</html>

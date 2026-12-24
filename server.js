@@ -26,6 +26,8 @@ const STATIC_FILES = [
   "ranking.html",
   "retos.html",
   "ruleta.html",
+  "cadena.html",
+  "cadena.js",
   "marea.js",
   "ranking.js",
   "script.js",

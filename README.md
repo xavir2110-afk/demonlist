@@ -43,7 +43,11 @@ Si abres el HTML con `file://` o con la extensión Live Server, la página puede
 
 Los jugadores crean una cuenta con usuario de Geometry Dash, correo o teléfono y contraseña. El código enviado al contacto debe verificarse antes de crear la cuenta. Las contraseñas se almacenan como hashes scrypt y los contactos se cifran; no se muestran en el ranking. El usuario registrado aparece en el ranking. El usuario y las pruebas no constituyen por sí mismos una verificación oficial del perfil de Geometry Dash; las pruebas siguen siendo privadas hasta que el administrador las aprueba.
 
-Para aceptar una victoria, la prueba debe ser una grabación continua de pantalla desde el intento hasta el 100%; debe incluir audio con los clics o pulsaciones y no debe presentar cortes, hacks, cheats, velocidad modificada ni herramientas que automaticen el nivel. El usuario registrado debe coincidir con el jugador que envía la prueba. La aprobación final corresponde a Xavier y puede rechazarse si la grabación es incompleta o dudosa.
+Para aceptar una victoria, la prueba debe ser una grabación continua de pantalla desde el intento hasta el 100%; debe incluir audio con los clics o pulsaciones y no debe presentar cortes, hacks, cheats, velocidad modificada ni herramientas que automaticen el nivel. El usuario registrado debe coincidir con el jugador que envía la prueba. La aprobación final corresponde a KOMYCKENLY y puede rechazarse si la grabación es incompleta o dudosa.
+
+## Reto: La Cadena de Demons
+
+El reto nuevo se anunciará con un spoiler y una cuenta regresiva, y se revelará el 1 de enero de 2027 a las 00:01 (UTC−6); no reemplaza la Ruleta. Parte de BuTiTi II y cada demon completado determina la letra inicial del siguiente. La página guarda el registro de la cadena localmente en el navegador. El jugador debe confirmar manualmente la verificación del nivel y su tier en GDDL/AREDL; el sitio no consulta esas listas en vivo.
 
 ## Despliegue
 

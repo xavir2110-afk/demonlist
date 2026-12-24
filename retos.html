@@ -74,13 +74,18 @@
 
     <section class="challenge-coming-soon" aria-labelledby="challenge-coming-title">
       <div class="challenge-coming-copy">
-        <span class="challenge-coming-signal"><i></i> SEÑAL DETECTADA · EVENTO 03</span>
+        <span class="challenge-coming-signal"><i></i> SPOILER · EVENTO 03</span>
         <h2 id="challenge-coming-title">UN NUEVO RETO <span>SE ACERCA</span></h2>
-        <p>La próxima arena ya se está formando. Prepárate para una prueba distinta.</p>
-        <span class="challenge-coming-status">TRANSMISIÓN BLOQUEADA <b> / </b> PRÓXIMAMENTE</span>
+        <p>El final de un nivel podría ser el inicio del siguiente. La pista está en la última letra.</p>
+        <span class="challenge-coming-status" id="chain-spoiler-status">SE REVELA EN <b> / </b> 1 ENERO · 00:01 UTC−6</span>
+        <div class="chain-spoiler-countdown" aria-live="polite">
+          <span>CUENTA REGRESIVA</span>
+          <strong data-chain-countdown>Calculando...</strong>
+        </div>
+        <a class="chain-spoiler-link" data-chain-release-link href="cadena.html" hidden>EL NUEVO RETO YA ESTÁ AQUÍ <b aria-hidden="true">→</b></a>
       </div>
       <div class="challenge-coming-portal" aria-hidden="true">
-        <span></span><i></i><b>03</b>
+        <span></span><i></i><b>?</b>
       </div>
     </section>
 
@@ -90,5 +95,6 @@
       <b aria-hidden="true">→</b>
     </a>
   </main>
+  <script src="cadena.js"></script>
 </body>
 </html>
