@@ -1,7 +1,10 @@
-const RANKING_API = window.location.hostname === "127.0.0.1" ||
-  window.location.hostname === "localhost"
-  ? "/api"
-  : "http://127.0.0.1:3000/api";
+const RANKING_API = window.location.protocol === "file:"
+  ? "http://127.0.0.1:3000/api"
+  : window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost"
+    ? window.location.port === "3000"
+      ? "/api"
+      : `${window.location.protocol}//${window.location.hostname}:3000/api`
+    : "/api";
 const RANKING_LIMIT = 150;
 let adminToken = "";
 
@@ -42,10 +45,16 @@ function showRankingMessage(element, message, state = "") {
 }
 
 async function requestApi(path, options = {}) {
-  const response = await fetch(`${RANKING_API}${path}`, {
-    ...options,
-    credentials: "include"
-  });
+  let response;
+  try {
+    response = await fetch(`${RANKING_API}${path}`, {
+      ...options,
+      credentials: "include"
+    });
+  } catch (error) {
+    if (!(error instanceof TypeError)) throw error;
+    throw new Error(`No se pudo conectar con la API en ${RANKING_API}. Abre el sitio desde http://127.0.0.1:3000/ranking.html o inicia el servidor con npm start.`);
+  }
   const result = await readApiResponse(response);
   if (!response.ok) throw new Error(result.error || `El servidor respondió ${response.status}.`);
   return result;
