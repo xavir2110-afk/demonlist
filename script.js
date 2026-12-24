@@ -104,6 +104,12 @@ const verifiedGdIds = new Map([
   [83, 56587109], [87, 13519], [88, 55520], [89, 45932196]
 ]);
 
+const doomsdayTagSequence = [
+  { level: "BuTiTi II", tag: "Dual" },
+  { level: "Dear Nostalgists", tag: "Bugs" },
+  { level: "Deadlocked", tag: "Official" }
+];
+
 allDemons.forEach(demon => {
   demon.gdId = verifiedGdIds.get(demon.rank) || null;
 });
@@ -123,7 +129,11 @@ function renderDemons(section) {
     card.style.setProperty("--level-image", `url("${demon.image}")`);
     if (demon.rank <= 5) card.classList.add("top-rank", `rank-${demon.rank}`);
 
-    const tagsHTML = demon.tags.map(tag => `<span class="tag">${tag}</span>`).join('');
+    const tagsHTML = demon.tags.map(tag => {
+      const step = doomsdayTagSequence.findIndex(target => target.level === demon.name && target.tag === tag);
+      const secretStep = step === -1 ? "" : ` data-doomsday-step="${step}" tabindex="0" role="button"`;
+      return `<span class="tag"${secretStep}>${tag}</span>`;
+    }).join("");
 
     card.innerHTML = `
       <div class="rank">#${demon.rank}<span class="rank-medal" aria-hidden="true"></span></div>
@@ -141,6 +151,67 @@ function renderDemons(section) {
     `;
 
     container.appendChild(card);
+  });
+}
+
+function advanceDoomsdaySequence(currentStep, clickedStep) {
+  if (clickedStep === currentStep) return currentStep + 1;
+  return clickedStep === 0 ? 1 : 0;
+}
+
+function initDoomsdaySecret(container) {
+  const overlay = document.getElementById("doomsday-overlay");
+  const closeButton = document.getElementById("doomsday-close");
+  if (!overlay || !closeButton) return;
+
+  let step = 0;
+  let lastTag = null;
+
+  function activateTag(tag) {
+    lastTag = tag;
+    step = advanceDoomsdaySequence(step, Number(tag.dataset.doomsdayStep));
+    if (step === doomsdayTagSequence.length) {
+      step = 0;
+      openSecret();
+    }
+  }
+
+  function closeSecret() {
+    overlay.classList.remove("is-playing");
+    overlay.hidden = true;
+    overlay.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("doomsday-open");
+    if (lastTag?.isConnected) lastTag.focus();
+  }
+
+  function openSecret() {
+    overlay.hidden = false;
+    overlay.setAttribute("aria-hidden", "false");
+    document.body.classList.add("doomsday-open");
+    overlay.classList.remove("is-playing");
+    requestAnimationFrame(() => overlay.classList.add("is-playing"));
+    closeButton.focus();
+  }
+
+  container.addEventListener("click", event => {
+    const tag = event.target.closest?.("[data-doomsday-step]");
+    if (!tag) return;
+    activateTag(tag);
+  });
+  container.addEventListener("keydown", event => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const tag = event.target.closest?.("[data-doomsday-step]");
+    if (!tag) return;
+    event.preventDefault();
+    activateTag(tag);
+  });
+
+  closeButton.addEventListener("click", closeSecret);
+  overlay.addEventListener("click", event => {
+    if (event.target === overlay) closeSecret();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !overlay.hidden) closeSecret();
   });
 }
 
@@ -172,8 +243,14 @@ function switchList(section) {
 
 if (typeof document !== "undefined") {
   document.addEventListener("DOMContentLoaded", () => {
-    if (document.getElementById("demon-list")) switchList("main");
+    const container = document.getElementById("demon-list");
+    if (container) {
+      switchList("main");
+      initDoomsdaySecret(container);
+    }
   });
 }
 
-if (typeof module !== "undefined") module.exports = { allDemons };
+if (typeof module !== "undefined") {
+  module.exports = { advanceDoomsdaySequence, allDemons, doomsdayTagSequence };
+}

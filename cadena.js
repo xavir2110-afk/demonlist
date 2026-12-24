@@ -275,12 +275,6 @@ function initChainPage() {
     updateCountdown();
   });
 
-  let sealClicks = 0;
-  document.getElementById("chain-secret-trigger").addEventListener("click", () => {
-    sealClicks += 1;
-    if (sealClicks >= 7) document.getElementById("chain-secret").hidden = false;
-  });
-
   render();
   updateCountdown();
   window.setInterval(updateCountdown, 1000);

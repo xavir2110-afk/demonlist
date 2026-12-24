@@ -46,6 +46,22 @@
     <!-- Se generan dinámicamente -->
   </main>
 
+  <div class="doomsday-overlay" id="doomsday-overlay" hidden aria-hidden="true">
+    <section class="doomsday-dialog" role="dialog" aria-modal="true" aria-labelledby="doomsday-title">
+      <button class="doomsday-close" id="doomsday-close" type="button" aria-label="Cerrar animación">×</button>
+      <div class="doomsday-sky" aria-hidden="true">
+        <div class="doomsday-world doomsday-world-left"></div>
+        <div class="doomsday-world doomsday-world-right"></div>
+        <span class="doomsday-missile doomsday-missile-left"></span>
+        <span class="doomsday-missile doomsday-missile-right"></span>
+        <span class="doomsday-impact"></span>
+        <div class="doomsday-battle-world"></div>
+        <div class="doomsday-fragments"><i></i><i></i><i></i><i></i></div>
+        <h2 id="doomsday-title">DOOMSDAY</h2>
+      </div>
+    </section>
+  </div>
+
   <script src="script.js"></script>
 </body>
 </html>
