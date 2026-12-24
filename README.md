@@ -48,7 +48,8 @@ Para aceptar una victoria, la prueba debe ser una grabación continua de pantall
 ## Despliegue
 
 - Sube el proyecto a un proveedor que ejecute aplicaciones Node.js; GitHub Pages por sí solo solo sirve archivos estáticos y no puede recibir ni guardar los videos.
-- Para empezar, crea un **Web Service de Render** desde un repositorio GitHub. Configura `npm install` como build command, `npm start` como start command y `/api/health` como health check. La aplicación sirve la página y la API desde el mismo origen.
+- Para empezar, crea un **Blueprint de Render** desde el repositorio; Render detectará el archivo `render.yaml` y configurará el Web Service. Introduce los secretos de Resend que solicite para activar el envío de códigos por correo. La aplicación sirve la página y la API desde el mismo origen; usa la URL `onrender.com` para entrar al ranking, no la URL de GitHub Pages.
+- La configuración incluida usa el plan gratuito y almacenamiento temporal: Render puede detener el servicio y perder las cuentas, envíos y videos al reiniciar o volver a desplegar. Es solo para probar. Para conservar esos datos, cambia a un plan compatible y conecta un disco persistente en `/var/data`, ajustando `DATA_DIR=/var/data`.
 - Render necesita un servicio de pago para adjuntar un disco persistente. Móntalo en `/var/data`; configura `DATA_DIR=/var/data`, `HOST=0.0.0.0`, `TRUST_PROXY=true` y `NODE_ENV=production`. El directorio mantiene las cuentas, los envíos y los videos entre reinicios. Un servicio sin disco persistente puede perder los datos.
 - Usa HTTPS y configura `ADMIN_TOKEN` como secreto del entorno del servidor, no en el código ni en el navegador.
 - Configura `AUTH_SECRET` como otro secreto aleatorio, distinto de `ADMIN_TOKEN`.
